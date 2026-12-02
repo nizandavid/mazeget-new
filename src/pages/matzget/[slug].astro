@@ -27,6 +27,16 @@ export async function getStaticPaths() {
 }
 
 const { page, indexable } = Astro.props;
+// some rows in the sheet's "עמודי מצגות" tab have no category key: take it from the gallery tab the video sits in
+if (!page.category_key) {
+  for (const k of ['bar_mitzva', 'bat_mitzva', 'birthday', 'wedding', 'trip', 'other']) {
+    if ((await getCatVideos(k)).some(v => v.vimeo_id === page.vimeo_id)) { page.category_key = k; break; }
+  }
+}
+if (!page.category_key) {   // not in any gallery: fall back on the label the row does have
+  const byLabel: Record<string, string> = { 'בר מצווה': 'bar_mitzva', 'בת מצווה': 'bat_mitzva', 'יום הולדת': 'birthday', 'ימי הולדת': 'birthday', 'חתונה': 'wedding', 'חתונות': 'wedding', 'טיולים': 'trip', 'טיול': 'trip' };
+  page.category_key = byLabel[(page.category_label || page.detail_event || '').trim()] ?? 'other';
+}
 
 const sections = [
   { title: 'על המצגת',                                       text: page.section1 },
