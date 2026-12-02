@@ -1,132 +1,87 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
+import NewLayout from '../layouts/NewLayout.astro';
 ---
 
-<Layout title="ניצן שמיר — מעצב מצגות וידאו מקצועי לאירועים" description="ניצן שמיר — מעצב מצגות וידאו לאירועים משפחתיים מאז 2010. מצגות עם AI, מוזיקה ועריכה מקצועית לאירוע הכי חשוב שלכם.">
-  <Header />
-
-  <!-- Hero -->
-  <section class="py-20 px-6 text-center" style="background: linear-gradient(135deg, #6C22FF 0%, #06B6D4 100%);">
-    <h1 class="text-5xl text-white font-black mb-4" style="font-family: 'Secular One', sans-serif;">אודותינו</h1>
-    <p class="text-white/90 text-xl">הסיפור שלנו</p>
+<NewLayout cur="about" title="ניצן שמיר — מעצב מצגות וידאו מקצועי לאירועים" description="ניצן שמיר — מעצב מצגות וידאו לאירועים משפחתיים מאז 2010. מצגות עם AI, מוזיקה ועריכה מקצועית לאירוע הכי חשוב שלכם.">
+<main>
+  <section class="hero">
+    <div class="kick">אודותינו</div>
+    <h1>הסיפור<br /><em>שלנו.</em></h1>
+    <p>מצגת · מצגות וידאו לאירועים משפחתיים, מאז 2010</p>
   </section>
 
-  <!-- Story -->
-  <section class="py-20 px-6 bg-white">
-    <div class="max-w-3xl mx-auto text-right">
-      <h2 class="text-3xl font-black text-[#12023C] mb-6" style="font-family: 'Secular One', sans-serif;">
-        ניצן שמיר מצגות – מצגות וידאו לאירועים מרגשים
-      </h2>
-      <p class="text-gray-600 text-lg leading-relaxed mb-4">
-        התחלנו כמשרד לעיצוב גרפי, ועם השנים התמחינו במה שאנחנו הכי אוהבים — יצירת מצגות וידאו מרגשות לאירועים משפחתיים.
-      </p>
-      <p class="text-gray-600 text-lg leading-relaxed mb-10">
-        מאז 2010 אנחנו יוצרים מצגות לבר מצווה, בת מצווה, ימי הולדת ואירועים מיוחדים — ומלווים משפחות מהרצליה ועד כל הארץ.
-      </p>
+  <div class="story reveal">
+    <p>התחלנו כמשרד לעיצוב גרפי, ועם השנים התמחינו במה שאנחנו הכי אוהבים: <b>מצגות וידאו מרגשות לאירועים משפחתיים.</b></p>
+    <p>מצגת לבר מצווה או לבת מצווה היא הרבה יותר מסרטון. היא הדרך לספר את הסיפור של הילד או הילדה ושל כל המשפחה: מהתמונות הראשונות, דרך החברים והחוויות, ועד הרגע הגדול באולם.</p>
+  </div>
 
-      <h3 class="text-2xl font-black text-[#12023C] mb-4" style="font-family: 'Secular One', sans-serif;">
-        מצגת שהיא הרבה יותר מסרטון
-      </h3>
-      <p class="text-gray-600 text-lg leading-relaxed mb-4">
-        מצגת וידאו לבר מצווה או בת מצווה היא הרבה יותר מסרטון — זו הדרך לספר את הסיפור האישי של הילד או הילדה, ושל המשפחה כולה.
-      </p>
-      <p class="text-gray-600 text-lg leading-relaxed mb-10">
-        מהתמונות הראשונות של הילדות, דרך החוויות, החברים והמשפחה — ועד לרגע הגדול על הבמה — אנחנו בונים מצגת שמרגשת, מצחיקה ונשארת בזיכרון.
-      </p>
+  <div class="tl" data-mzline>
+    <i class="rail"><i class="fill"></i><span class="rider"><i></i><i></i><i></i></span></i>
+    <section class="stop" data-at=".03"><small>ההתחלה</small><b>משרד לעיצוב גרפי</b><p>כאן למדנו את הבסיס: איך מספרים סיפור בתמונה אחת.</p></section>
+    <section class="stop" data-at=".3"><small>2010</small><b>מצגות וידאו לאירועים</b><p>מתמקדים במה שאנחנו הכי אוהבים: מצגות לבר מצווה, לבת מצווה ולימי הולדת.</p></section>
+    <section class="stop" data-at=".58"><small>500+ מצגות</small><b>משפחות מכל הארץ</b><p>מהרצליה ועד כל מקום בארץ. הכל מתנהל אונליין.</p></section>
+    <section class="stop" data-at=".86"><small>היום</small><b>AI בכל מה שאפשר</b><p>תמונות שקמות לחיים, פתיחים קולנועיים וסרטים שלמים בתסריט אישי.</p></section>
+  </div>
 
-      <h3 class="text-2xl font-black text-[#12023C] mb-4" style="font-family: 'Secular One', sans-serif;">
-        מצגות בהתאמה אישית מלאה
-      </h3>
-      <p class="text-gray-600 text-lg leading-relaxed mb-4">כל מצגת נבנית בהתאמה אישית מלאה:</p>
-      <ul class="text-gray-600 flex flex-col mb-10" style="font-size:1.05rem; gap:.6rem;">
-        <li>&#10003; לפי אופי האירוע</li>
-        <li>&#10003; לפי הסגנון שאתם אוהבים</li>
-        <li>&#10003; עם מוזיקה שמתאימה בדיוק לכם</li>
-        <li>&#10003; שילוב אפקטים מתקדמים, כולל יצירת תמונות וסצנות בעזרת AI</li>
-      </ul>
+  <h2 class="sec-h reveal">למה אנחנו?</h2>
+  <div class="why">
+    <div class="reveal"><b>התאמה אישית מלאה</b><p>לפי אופי האירוע, הסגנון שאתם אוהבים והמוזיקה שמתאימה לכם.</p></div>
+    <div class="reveal"><b>AI שעושה את ההבדל</b><p>תמונות שקמות לחיים, פתיחים קולנועיים וסרטים שלמים בתסריט אישי.</p></div>
+    <div class="reveal"><b>תהליך מהיר ונוח</b><p>הכל אונליין, מכל מקום בארץ, עם מערכת העלאה שבנינו במיוחד.</p></div>
+    <div class="reveal"><b>מחיר שקוף</b><p>המחיר נסגר מראש, בלי הפתעות. <a href="/מחירון" style="color:var(--teal);font-weight:700">למחשבון ←</a></p></div>
+  </div>
 
-      <h3 class="text-2xl font-black text-[#12023C] mb-4" style="font-family: 'Secular One', sans-serif;">
-        למה לבחור בנו?
-      </h3>
-      <ul class="text-gray-600 flex flex-col" style="font-size:1.05rem; gap:.6rem;">
-        <li>✔ ניסיון של מעל 10 שנים</li>
-        <li>✔ תהליך עבודה מהיר ונוח</li>
-        <li>✔ התאמה אישית מלאה לכל לקוח</li>
-        <li>✔ מחיר שקוף ללא הפתעות</li>
-        <li>✔ תוצאה שמרגשת את כל האולם</li>
-      </ul>
+  <h2 class="sec-h reveal">איפה אנחנו</h2>
+  <div class="where reveal">
+    <div class="info">
+      <div><small>כתובת</small><span>רחוב הנדיב 3, הרצליה</span></div>
+      <div><small>טלפון</small><a href="tel:0526780531">052-6780531</a></div>
+      <div><small>אימייל</small><a href="mailto:nizan.shamir@gmail.com">nizan.shamir@gmail.com</a></div>
+      <a class="pill rev" href="https://g.page/r/CWIZB_5YqAWXEBM/review" target="_blank" rel="noopener">⭐ השאירו לנו ביקורת בגוגל</a>
     </div>
-  </section>
+    <iframe loading="lazy" title="מפה: רחוב הנדיב 3, הרצליה" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3377.358501361138!2d34.83777637606179!3d32.16760607392442!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x151d480b54e2e837%3A0x9705a858fe071962!2zTWF6ZWdldCDigJMg16DXmdem158g16nXnteZ16gg157XpteS15XXqg!5e0!3m2!1sen!2sil!4v1773510953590!5m2!1sen!2sil"></iframe>
+  </div>
+</main>
+  <script is:inline slot="scripts">
+    (function(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*90+'ms';io.observe(el)})})();
+  </script>
+</NewLayout>
 
-  <!-- Contact Info + Map -->
-  <section class="py-14 px-6 bg-white">
-    <div style="max-width:1100px; margin:0 auto;">
-      <h2 class="text-3xl font-black text-[#12023C] mb-8 text-center" style="font-family: 'Secular One', sans-serif;">
-        פרטי התקשרות ומיקום
-      </h2>
-      <div class="contact-map-grid" style="display:grid; grid-template-columns:1fr 1.4fr; gap:2rem; align-items:start;">
-
-        <!-- פרטים -->
-        <div style="display:flex; flex-direction:column; gap:1rem; text-align:right;">
-          <div class="flex items-center gap-3 bg-[#F8F7FF] rounded-2xl p-4">
-            <span class="text-2xl">📍</span>
-            <div>
-              <p class="font-bold text-[#12023C] text-sm">כתובת</p>
-              <p class="text-gray-500 text-sm">רחוב הנדיב 3, הרצליה</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 bg-[#F8F7FF] rounded-2xl p-4">
-            <span class="text-2xl">📞</span>
-            <div>
-              <p class="font-bold text-[#12023C] text-sm">טלפון</p>
-              <a href="tel:052-6780531" class="text-[#6C22FF] hover:underline text-sm">052-6780531</a>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 bg-[#F8F7FF] rounded-2xl p-4">
-            <span class="text-2xl">✉️</span>
-            <div>
-              <p class="font-bold text-[#12023C] text-sm">אימייל</p>
-              <a href="mailto:nizan.shamir@gmail.com" class="text-[#6C22FF] hover:underline text-sm">nizan.shamir@gmail.com</a>
-            </div>
-          </div>
-          <a href="https://g.page/r/CWIZB_5YqAWXEBM/review" target="_blank" rel="noopener"
-            style="display:inline-flex; align-items:center; justify-content:center; gap:.5rem; background:#4285F4; color:white; padding:.7rem 1.4rem; border-radius:50px; font-weight:700; font-size:.88rem; text-decoration:none; margin-top:.5rem;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-            השאירו לנו ביקורת בגוגל
-          </a>
-        </div>
-
-        <!-- מפה -->
-        <div style="border-radius:20px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,.1);">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3377.358501361138!2d34.83777637606179!3d32.16760607392442!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x151d480b54e2e837%3A0x9705a858fe071962!2zTWF6ZWdldCDigJMg16DXmdem158g16nXnteZ16gg157XpteS15XXqg!5e0!3m2!1sen!2sil!4v1773510953590!5m2!1sen!2sil"
-            width="100%"
-            height="340"
-            style="border:0; display:block;"
-            allowfullscreen
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="py-16 px-6 text-center" style="background: linear-gradient(135deg, #E879F9 0%, #6C22FF 100%);">
-    <h2 class="text-3xl font-black text-white mb-4" style="font-family: 'Secular One', sans-serif;">מוכנים להתחיל?</h2>
-    <p class="text-white/90 mb-8">צרו קשר ונבנה יחד את המצגת המושלמת לאירוע שלכם</p>
-    <a href="/#contact" class="inline-block bg-white text-[#6C22FF] font-bold text-lg px-10 py-4 rounded-full hover:scale-105 transition-transform">
-      צרו קשר עכשיו
-    </a>
-  </section>
-
-</Layout>
-
-<style>
-  @media (max-width: 768px) {
-    .contact-map-grid { grid-template-columns: 1fr !important; }
-  }
+<style is:global>
+.story{max-width:780px;margin:0 auto 70px;font-size:clamp(17px,1.6vw,20px);line-height:1.85;color:#d9d7dd}
+.story p+p{margin-top:18px}
+.story b{color:var(--fg)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;margin:0 auto 80px;text-align:center}
+.nums div{padding:26px 16px;border-radius:22px;border:1px solid var(--line);background:#ffffff06}
+.nums b{display:block;font-size:44px;font-weight:900;line-height:1;background:linear-gradient(90deg,var(--teal),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nums span{display:block;margin-top:8px;color:#c9c9d2}
+.tl{position:relative;max-width:640px;margin:0 auto 90px;padding-inline-start:64px;display:flex;flex-direction:column;gap:46px}
+.tl .rail{position:absolute;inset-inline-start:20px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#ffffff1a}
+.tl .fill{position:absolute;inset:0 0 auto 0;height:calc(var(--p,0) * 100%);border-radius:3px;background:linear-gradient(180deg,var(--teal),var(--mag))}
+.tl .rider{position:absolute;left:50%;top:calc(var(--p,0) * 100%);width:0;height:0}
+.tl .rider i{position:absolute;width:9px;height:9px;transform:rotate(45deg);background:var(--mag);box-shadow:0 0 12px #e8008aaa;left:-4.5px;top:2px}
+.tl .rider i:nth-child(2){background:var(--teal);box-shadow:0 0 12px #22c7c3aa;left:-13px;top:-8px}
+.tl .rider i:nth-child(3){left:4px;top:-8px}
+.tl .stop{position:relative}
+.tl .stop>*{opacity:.3;transform:translateX(-22px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.tl .stop.lit>*{opacity:1;transform:none}
+.tl .stop::before{content:"";position:absolute;inset-inline-start:-52px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid #ffffff33;transition:border-color .5s,background .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.tl .stop.lit::before{border-color:var(--teal);background:var(--teal);transform:scale(1.25)}
+.tl small{display:block;font-size:14px;font-weight:800;letter-spacing:.06em;background:linear-gradient(90deg,var(--teal),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.tl b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:2px 0 6px}
+.tl p{color:#c9c9d2;font-size:16px;line-height:1.65}
+.sec-h{font-size:clamp(26px,3vw,38px);font-weight:900;text-align:center;margin-bottom:26px}
+.why{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:900px;margin:0 auto 80px}
+.why div{padding:20px 22px;border-radius:20px;border:1px solid var(--line);background:#ffffff06}
+.why b{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.why b::before{content:"◆";color:var(--mag);font-size:12px;margin-inline-end:10px;vertical-align:2px}
+.why p{color:#c9c9d2;font-size:14.5px;line-height:1.6}
+.where{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;max-width:1000px;margin:0 auto 40px;align-items:stretch}
+.where .info{padding:26px;border-radius:24px;border:1px solid var(--line);background:#ffffff06;display:flex;flex-direction:column;gap:16px}
+.where .info div small{display:block;color:var(--mute);font-size:13px}
+.where .info div a,.where .info div span{font-size:17px;font-weight:700}
+.where .rev{margin-top:auto;align-self:flex-start;border:1px solid #ffffff33;background:transparent;color:var(--fg)}
+.where iframe{width:100%;height:100%;min-height:300px;border:0;border-radius:24px;filter:invert(.9) hue-rotate(180deg) saturate(.6)}
+@media (max-width:900px){.nums{grid-template-columns:1fr 1fr 1fr;gap:8px}.nums b{font-size:30px}.why,.where{grid-template-columns:1fr}}
 </style>

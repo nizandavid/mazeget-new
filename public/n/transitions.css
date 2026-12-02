@@ -1,0 +1,8 @@
+/* page-to-page transition: pages cross-fade, and the picture you pressed grows into the player on the next page.
+   Browsers that do not support it simply load the page as before. */
+@view-transition{navigation:auto}
+#vbox,.cover{view-transition-name:mzhero}
+::view-transition-group(mzhero){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(mzhero),::view-transition-new(mzhero){height:100%;object-fit:cover;overflow:clip;border-radius:16px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
