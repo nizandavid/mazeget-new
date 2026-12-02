@@ -1,7 +1,5 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Contact from '../../components/Contact.astro';
+import NewLayout from '../../layouts/NewLayout.astro';
 import { categories } from '../../data/categories';
 import { getVideosForCategory, getVideoPages } from '../../lib/sheets';
 
@@ -58,268 +56,378 @@ const breadcrumbSchema = JSON.stringify({
     { "@type": "ListItem", "position": 3, "name": catInfo?.label, "item": `https://mazeget.com/מצגות/${category}` }
   ]
 });
+
+// ── new design (2026-12-02): the panel + moving columns (desktop) / feed of big cards (phone), built from the sheet at build time
+const SHORT: Record<string, string> = { bar_mitzva: 'bar', bat_mitzva: 'bat', birthday: 'birthday', wedding: 'wedding', trip: 'trip', other: 'other' };
+const short = SHORT[category!] ?? category!;
+const H1: Record<string, string> = { bar: 'מצגות בר מצווה', bat: 'מצגות בת מצווה', birthday: 'מצגות ימי הולדת', wedding: 'מצגות חתונות', trip: 'מצגות טיולים', other: 'מצגות שוות לכל אירוע' };
+const h1Text = H1[short] ?? `מצגות ${catInfo?.label}`;
+const label = short === 'other' ? 'עוד מצגות' : (catInfo?.label ?? '');
+const items = videos.map(v => {
+  const p = pageMap.get(v.vimeo_id);
+  return { t: v.title, d: v.description, img: v.thumbnail, vimeo: v.vimeo_id, c: label, href: p ? `/matzget/${p.slug}` : '' };
+});
+const PAGES: Record<string, any> = {};
+for (const it of items) { const p = pageMap.get(it.vimeo); if (p) PAGES[it.vimeo] = { title: p.title, desc: p.description, branch: p.branch, el: p.detail_elements, style: p.detail_style, dur: p.detail_duration, mus: p.detail_music }; }
+const SUBS: Record<string, string> = Object.fromEntries(videos.filter(v => v.subcategory).map(v => [v.vimeo_id, v.subcategory]));
+const DURS: Record<string, number> = Object.fromEntries(videos.filter(v => v.duration).map(v => [v.vimeo_id, Math.round(v.duration)]));
+const pageData = `const MZ_SLUG=${JSON.stringify(short)};const MZ_CAT=${JSON.stringify({ label, h1: h1Text, sub: catInfo?.description ?? '', items })};const PAGES=${JSON.stringify(PAGES)};const SUBS=${JSON.stringify(SUBS)};const DURS=${JSON.stringify(DURS)};const AITAGS={};`;
+const words = h1Text.split(' '), last = words.pop();
+const h1Lines = words.length > 1 ? [words.slice(0, -1).join(' '), words.slice(-1)[0]] : [words.join(' ')];
+const h1Html = [...h1Lines.filter(Boolean), `<em>${last}.</em>`].map(l => `<span><i>${l}</i></span>`).join('');
 ---
 
-<Layout
+<NewLayout
+  cur={short}
   title={catInfo?.seoTitle ?? `${catInfo?.label} — מצגות וידאו | Mazeget`}
   description={catInfo?.seoDescription ?? `${catInfo?.description}. צפו בדוגמאות אמיתיות של מצגות ${catInfo?.label} שיצרנו — עיצוב מקצועי עם AI, מוכן להקרנה באירוע.`}
   eventLabel={catInfo?.label}
+  formType={catInfo?.label}
+  bodyClass="catpage"
+  contactClass="catfoot"
 >
   <script type="application/ld+json" is:inline set:html={serviceSchema} slot="head" />
   <script type="application/ld+json" is:inline set:html={breadcrumbSchema} slot="head" />
-  <Header />
-
-  <!-- Hero -->
-  <section class="py-14 px-6 text-center" style="background: linear-gradient(135deg, #6C22FF 0%, #E879F9 100%);">
-    <h1 class="text-5xl text-white font-black mb-3" style="font-family: 'Secular One', sans-serif;">
-      {isOther ? 'מצגות שוות לכל אירוע' : `מצגות ${catInfo?.label}`}
-    </h1>
-    <p class="text-white/90 text-xl max-w-xl mx-auto">{catInfo?.description}</p>
+<div class="wrap">
+  <section class="copy">
+    <div class="kick" id="kick"></div>
+    <h1 id="h1" set:html={h1Html} />
+    <p id="sub"></p>
+    <div class="flt" id="flt"></div>
+    <div class="row"><span style="display:flex"><a class="pill" href="https://wa.me/972526780531">קבלו הצעת מחיר</a><a class="round" href="https://wa.me/972526780531" aria-label="וואטסאפ">↗</a></span><a class="link" href="/">כל הדוגמאות בספירלה <i>←</i></a></div>
   </section>
-
-  <!-- Gallery -->
-  <section class="py-10 px-6 bg-[#F8F7FF]">
-    <div class="max-w-5xl mx-auto">
-      <h2 class="text-3xl font-black text-[#12023C] text-center mb-6" style="font-family: 'Secular One', sans-serif;">
-        מצגות מקצועיות נוספות
-      </h2>
-
-      {(showTopicFilter || showIntroFilter) && (
-        <div class="mb-8 space-y-3">
-          {showTopicFilter && (
-            <div class="flex flex-wrap gap-2 justify-center items-center">
-              <span class="text-sm font-bold text-[#12023C] ml-3">נושא:</span>
-              <button class="topic-btn px-4 py-1.5 rounded-full border-2 font-bold text-sm transition-all" data-value="" style="background:#6C22FF; color:white; border-color:#6C22FF;">הכל</button>
-              {topicValues.map(t => (
-                <button class="topic-btn px-4 py-1.5 rounded-full border-2 font-bold text-sm transition-all" data-value={t} style="background:white; color:#6C22FF; border-color:#6C22FF;">{t}</button>
-              ))}
-            </div>
-          )}
-          {showIntroFilter && (
-            <div class="flex flex-wrap gap-2 justify-center items-center">
-              <span class="text-sm font-bold text-[#12023C] ml-3">פתיח:</span>
-              <button class="intro-btn px-4 py-1.5 rounded-full border-2 font-bold text-sm transition-all" data-value="" style="background:#6C22FF; color:white; border-color:#6C22FF;">הכל</button>
-              {introValues.map(i => (
-                <button class="intro-btn px-4 py-1.5 rounded-full border-2 font-bold text-sm transition-all" data-value={i} style="background:white; color:#6C22FF; border-color:#6C22FF;">{i}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {isOther && subcategories.length > 1 && (
-        <div class="flex flex-wrap gap-3 justify-center mb-10" id="filter-buttons">
-          {subcategories.map(sub => (
-            <button
-              class="filter-btn px-5 py-2 rounded-full border-2 font-bold text-sm transition-all"
-              data-filter={sub}
-              style={sub === 'הכל' ? 'background:#6C22FF; color:white; border-color:#6C22FF;' : 'background:white; color:#6C22FF; border-color:#6C22FF;'}
-            >
-              {sub}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {videos.length === 0 ? (
-        <div class="text-center py-20">
-          <p class="text-gray-400 text-lg">בקרוב יתווספו דוגמאות לקטגוריה זו</p>
-          <a href="/#contact" class="inline-block mt-6 bg-[#6C22FF] text-white font-bold px-8 py-3 rounded-full">
-            צרו קשר לפרטים
-          </a>
-        </div>
-      ) : (
-        <>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="video-grid">
-            {videos.map((v, i) => (
-              <div
-                class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer video-card"
-                data-video-id={v.vimeo_id}
-                data-subcategory={v.subcategory || ''}
-                data-index={i}
-                data-page-slug={pageMap.get(v.vimeo_id)?.slug || ''}
-                data-topic={pageMap.get(v.vimeo_id)?.detail_style || ''}
-                data-intro={pageMap.get(v.vimeo_id)?.detail_elements || ''}
-                style={i >= 6 ? 'display:none' : ''}
-              >
-                <div class="aspect-video relative bg-gray-900">
-                  {v.thumbnail && (
-                    <img src={v.thumbnail} alt={v.title} class="w-full h-full object-cover" width="640" height="360" loading="lazy" />
-                  )}
-                  <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                      <svg width="22" height="22" fill="#7C3AED" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
-                  </div>
-                </div>
-                <div class="p-4 text-right">
-                  <h3 class="font-bold text-[#12023C] mb-1">{v.title}</h3>
-                  {v.description && <p class="text-sm text-gray-500 leading-relaxed">{v.description}</p>}
-                  {pageMap.has(v.vimeo_id) && (
-                    <a
-                      href={`/matzget/${pageMap.get(v.vimeo_id)?.slug}`}
-                      class="inline-block mt-2 text-sm text-[#6C22FF] font-semibold hover:underline"
-                    >
-                      לפרטים נוספים ←
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {videos.length > 6 && (
-            <div class="text-center mt-12" id="load-more-wrap">
-              <button id="load-more-btn" class="bg-[#6C22FF] text-white font-bold px-10 py-3 rounded-full hover:bg-[#5a1dd6] transition-colors text-lg">
-                הצג 6 נוספים
-              </button>
-              <p class="text-gray-400 text-sm mt-3" id="video-counter">
-                מציג 6 מתוך {videos.length}
-              </p>
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  </section>
-
-  <!-- SEO Text -->
-  <section class="py-10 px-6 bg-white">
-    <div class="max-w-2xl mx-auto text-right">
-      <h2 class="text-2xl font-black text-[#12023C] mb-4" style="font-family: 'Secular One', sans-serif;">
-        {isOther ? 'מצגות מקצועיות לכל אירוע' : `מצגת ${catInfo?.label} מקצועית`}
-      </h2>
-      <p class="text-gray-600 leading-relaxed">
-        {catInfo?.description} אנחנו ב-Mazeget מתמחים ביצירת מצגות וידאו מותאמות אישית לכל אירוע.
-        כל מצגת עוברת עריכה מקצועית עם טכנולוגיית AI מתקדמת — מהתמונות שלכם ועד מצגת מרגשת.
-      </p>
-    </div>
-  </section>
-
-  <!-- AI BANNER -->
-  <section style="padding: 2.5rem 6%; background: linear-gradient(135deg, #0a0118, #2d0a6e); text-align: center;">
-    <p style="color: rgba(255,255,255,.7); font-size: .95rem; margin: 0 0 .8rem;">רוצים לשדרג את המצגת עם אלמנטים מיוחדים?</p>
-    <a href="/שדרוגי-ai" style="display: inline-block; background: linear-gradient(135deg, #6C22FF, #E879F9); color: white; font-weight: 800; font-size: .95rem; padding: .7rem 2rem; border-radius: 50px; text-decoration: none; box-shadow: 0 6px 20px rgba(108,34,255,.4);">
-      ✨ ראו את סרטוני ה-AI שלנו
-    </a>
-  </section>
-
-  <Contact />
-
-</Layout>
-
-<!-- Lightbox -->
-<div id="video-lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:600; align-items:center; justify-content:center; padding:1rem;">
-  <button id="lightbox-close" style="position:absolute; top:1.2rem; left:1.2rem; background:rgba(255,255,255,.15); border:none; color:white; width:46px; height:46px; border-radius:50%; font-size:1.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
-  <div id="lightbox-content" style="width:min(960px,95vw); aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000;"></div>
+  <section class="cols" id="cols"></section>
 </div>
 
-<script define:vars={{ total: videos.length }}>
-  let shown = 6;
-  const STEP = 6;
-  let activeTopic = '';
-  let activeIntro = '';
-  let activeSubcat = 'הכל';
 
-  function applyFilters() {
-    const cards = document.querySelectorAll('.video-card');
-    const filterActive = activeTopic || activeIntro || activeSubcat !== 'הכל';
-    cards.forEach((card, i) => {
-      const el = card;
-      const topic = el.dataset.topic || '';
-      const intro = el.dataset.intro || '';
-      const sub   = el.dataset.subcategory || '';
-      const topicMatch  = !activeTopic  || topic === activeTopic;
-      const introMatch  = !activeIntro  || intro.split(',').map(s => s.trim()).includes(activeIntro);
-      const subcatMatch = activeSubcat === 'הכל' || sub === activeSubcat;
-      const matches = topicMatch && introMatch && subcatMatch;
-      el.style.display = filterActive ? (matches ? '' : 'none') : (i < shown ? '' : 'none');
-    });
-    const wrap = document.getElementById('load-more-wrap');
-    if (wrap) wrap.style.display = filterActive || shown >= total ? 'none' : '';
+  <!-- every presentation as a plain link, so Google finds the pages (the gallery itself is drawn by the script) -->
+  <nav class="seo" aria-label="כל המצגות">
+    {items.filter(it => it.href).map(it => <a href={it.href}>{it.t}</a>)}
+  </nav>
+  <div id="pl"><div class="bar"><div></div><button class="pill" id="plx">סגירה ✕</button></div><div class="box"><aside class="info" id="pli"></aside><div id="plm"></div></div></div>
+  <script is:inline slot="scripts" set:html={pageData}></script>
+  <script is:inline slot="scripts" src="/n/links.js"></script>
+  <script is:inline slot="scripts">
+const slug=MZ_SLUG;
+const CAT=MZ_CAT;
+// nav
+// copy: last word of the H1 in magenta
+const words=CAT.h1.split(' '),last=words.pop();
+const lines=words.length>1?[words.slice(0,-1).join(' '),words.slice(-1)[0]]:[words.join(' ')];
+document.getElementById('h1').innerHTML=[...lines.filter(Boolean),`<em>${last}.</em>`].map(l=>`<span><i>${l}</i></span>`).join('');
+mzColor(slug);
+document.getElementById('sub').innerHTML=CAT.sub.replace(/\.?$/,'.')+'';
+const kick=document.getElementById('kick');
+const PG=d=>PAGES[d.vimeo]||null;
+const uniq=a=>[...new Set(a.filter(Boolean))];
+// filter values come from this category's own presentations (the sheet's "עמודי מצגות" tab)
+// "נושא" = the sheet's ענף column (כדורגל, כדורסל, ריקוד…); a cell may hold several, comma-separated
+const BR=d=>(PG(d)?.branch||'').split(',').map(x=>x.trim()).filter(Boolean);
+const TOPICS=uniq(CAT.items.flatMap(BR));
+const INTROS=uniq(CAT.items.flatMap(d=>(PG(d)?.el||'').split(',').map(x=>x.trim())));
+const SUBV=uniq(CAT.items.map(d=>SUBS[d.vimeo]));
+// AI videos: tags from ai-showcases.ts, split into two short rows; one-off tags become a label on the tile
+const TAGS=d=>(d.href&&AITAGS[decodeURIComponent(d.href.split('/').pop())])||[];
+const AI_TYPE=['תמונה חיה','תמונות AI','פתיח קולנועי','סרט מלא','סלפי','ברכה מכוכב','וידאו גדילה','סרט בתסריט אישי'];
+const AI_EVENT=['בר מצווה','בת מצווה','חתונה','פרישה','יום הולדת','טיולים'];
+const tagCount=t=>CAT.items.filter(d=>TAGS(d).includes(t)).length;
+const AITYPES=AI_TYPE.filter(t=>tagCount(t)>=2),AIEVENTS=AI_EVENT.filter(t=>tagCount(t)>=1);
+const extraTag=d=>TAGS(d).find(t=>!AITYPES.includes(t)&&!AIEVENTS.includes(t))||TAGS(d).find(t=>AITYPES.includes(t))||'';
+// length: from each video's real Vimeo duration. Rounded minutes: up to 4 = short, up to 8 = basic, longer = premium
+const LENS=[['short','קצרה · עד 3 דק׳'],['basic','בסיסית · עד 6 דק׳'],['premium','פרימיום · 10 דק׳ ומעלה']];
+const LEN=d=>{const sec=(typeof DURS!=='undefined')&&DURS[d.vimeo];if(!sec)return '';const m=Math.round(sec/60);return m<=4?'short':m<=8?'basic':'premium'};
+const LENV=LENS.filter(([v])=>CAT.items.some(d=>LEN(d)===v));
+const F={len:'',topic:'',intro:'',sub:'',aitype:'',aiev:''};
+const want=new URLSearchParams(location.search).get('len');if(LENV.some(([v])=>v===want))F.len=want;
+const flt=document.getElementById('flt');
+const chips=(key,label,vals)=>vals.length>1?`<div class="grp" data-k="${key}"><span>${label}</span><button class="on" data-v="">הכל</button>${vals.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div>`:'';
+const lenQ=F.len?'&len='+F.len:'';
+flt.innerHTML=`<div class="grp cats"><span>אירוע</span>${ORDER.map(k=>`<a href="${MZURL[k]}${k==='ai'?'':lenQ}" class="${k===slug?'on':''}">${CATS[k].label}</a>`).join('')}</div>`
+  +(LENV.length>1?`<div class="grp" data-k="len"><span>אורך</span><button class="${F.len?'':'on'}" data-v="">הכל</button>${LENV.map(([v,l])=>`<button data-v="${v}" class="${F.len===v?'on':''}">${l}</button>`).join('')}</div>`:'')
+  +chips('aitype','סוג',AITYPES)+chips('aiev','אירוע',AIEVENTS)+chips('sub','סוג',SUBV)+chips('topic','נושא',TOPICS)+chips('intro','פתיח',INTROS)
+  +`<div class="grp"><button class="clear" id="clr">ניקוי סינון</button></div>`;
+flt.querySelectorAll('.grp[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  F[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  if(g.dataset.k==='len'){const u=new URL(location.href);F.len?u.searchParams.set('len',F.len):u.searchParams.delete('len');history.replaceState(null,'',u);
+    flt.querySelectorAll('.grp.cats a').forEach(a=>{if(a.href.includes('שדרוגי'))return;const h=new URL(a.href);F.len?h.searchParams.set('len',F.len):h.searchParams.delete('len');a.href=h})}
+  apply()}));
+document.getElementById('clr').onclick=()=>{for(const k in F)F[k]='';flt.querySelectorAll('.grp[data-k] button').forEach(x=>x.classList.toggle('on',x.dataset.v===''));apply()};
+function match(d){const p=PG(d);
+  if(F.len&&LEN(d)!==F.len)return false;
+  if(F.topic&&!BR(d).includes(F.topic))return false;
+  if(F.intro&&!(p?.el||'').split(',').map(x=>x.trim()).includes(F.intro))return false;
+  if(F.sub&&SUBS[d.vimeo]!==F.sub)return false;
+  if(F.aitype&&!TAGS(d).includes(F.aitype))return false;
+  if(F.aiev&&!TAGS(d).includes(F.aiev))return false;return true}
+
+const WORDS=[{word:CAT.label,color:'mag',sub:CAT.items.length+' דוגמאות'},{word:'',color:'sand'},{word:'מצגת וידאו',color:'teal',sub:'לכל אירוע'},{word:'',color:'ink'},{word:'סיפור משפחתי',color:'ink',sub:'מאז 2010'},{word:'',color:'mag'}];
+const cols=document.getElementById('cols');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tracks=[];
+function build(items){
+  cols.innerHTML='';tracks=[];
+  const active=Object.values(F).some(Boolean);flt.classList.toggle('has',active);
+  kick.innerHTML=active?`<b>${items.length}</b> מתוך ${CAT.items.length} מצגות · ${CAT.label}`:`<b>${CAT.items.length}</b> מצגות אמיתיות · ${CAT.label}`;
+  if(!items.length){cols.innerHTML=`<div class="empty">אין מצגות שמתאימות לסינון הזה<button onclick="document.getElementById('clr').click()">ניקוי סינון</button></div>`;return}
+  // few results: columns stand still (no repeats); many: they drift and loop like before
+  const MOB=matchMedia('(max-width:900px)').matches;   // phone: a normal page that scrolls, two still columns
+  if(MOB&&MSTYLE){buildMob(items);return}
+  const loop=!MOB&&items.length>=12;
+  let pool=[...items];if(loop)while(pool.length<24)pool=pool.concat(items);
+  const NC=MOB?2:3,COLS=Array.from({length:NC},()=>[]);let w=0;
+  pool.forEach((d,i)=>{const ci=i%NC;COLS[ci].push(d);if(!active&&COLS[ci].length%4===2)COLS[ci].push(WORDS[(w++)%WORDS.length])});
+  COLS.forEach((list,ci)=>{
+    const col=document.createElement('div');col.className='col';
+    const tr=document.createElement('div');tr.className='track';
+    (loop?[...list,...list]:list).forEach((d,i)=>{
+      const t=document.createElement('div');t.style.animationDelay=(0.05+((i%Math.max(list.length,1))*0.05)+ci*0.08)+'s';
+      if(d.word!==undefined){t.className='tile w '+d.color+(d.word?'':' short');t.innerHTML=(d.word?`<div class="dots"><i></i><i></i><i></i></div><b>${d.word}</b><small>${d.sub}</small>`:'');}
+      else{t.className='tile ph';if(!d.img)t.classList.add('vo');
+        const p=PG(d),tag=[p?.branch,p?.style!=='אחר'?p?.style:'',SUBS[d.vimeo],extraTag(d)].filter(Boolean)[0]||'';
+        t.innerHTML=(d.img?`<img loading="lazy" src="${d.img}" alt="">`:'')+((d.prev||d.vid)?`<video muted loop playsinline preload="${d.img?'none':'metadata'}" src="${(d.prev||d.vid)}${d.img?'':'#t=1'}"></video>`:'')+((d.vid||d.vimeo)?`<span class="play">▶</span>`:'')+`<div class="chip"><span>${d.c}</span><b>${p?.title||d.t}</b>${tag?`<i>${tag}</i>`:''}</div>`;
+        const v=t.querySelector('video');if(v){t.onmouseenter=()=>v.play().catch(()=>{});t.onmouseleave=()=>v.pause()}
+        t.onclick=()=>{if(!d.href){open(d);return}t.classList.add('picked');setTimeout(()=>{location.href=d.href},420)};}
+      tr.appendChild(t)});
+    col.appendChild(tr);cols.appendChild(col);
+    const T={tr,col,dir:ci===1?-1:1,pos:0,secs:46+ci*7,vel:0,hover:false,loop};tracks.push(T);
+    col.addEventListener('mouseenter',()=>T.hover=true);col.addEventListener('mouseleave',()=>T.hover=false);
+    if(!MOB)col.addEventListener('wheel',e=>{T.vel+=e.deltaY*.35;e.preventDefault()},{passive:false});
+    let ty=null;col.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+    col.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;T.vel+=(ty-y)*.9;ty=y},{passive:true})});
+}
+
+// ── phone layout (2026-12-02): a feed of big cards, each slides in from the right ──
+const MSTYLE='feed';   // David chose A (2026-12-02): rows by intro type were confusing
+document.documentElement.classList.toggle('m-'+MSTYLE,!!MSTYLE);
+function mCard(d,cls){const p=PG(d),a=document.createElement('a');a.className=cls;a.href=d.href||'#';
+  a.innerHTML=`<div class="tile ph">${d.img?`<img loading="lazy" src="${d.img}" alt="">`:''}${(d.prev||d.vid)?`<video muted loop playsinline preload="none" src="${d.prev||d.vid}"></video>`:''}${(d.vid||d.vimeo)?'<span class="play">▶</span>':''}</div>
+    <div class="tx"><b>${p?.title||d.t}</b>${cls==='mcard'?`<p>${p?.desc||d.d||''}</p>`:''}</div>`;
+  a.onclick=e=>{e.preventDefault();if(!d.href){open(d);return}a.classList.add('picked');setTimeout(()=>{location.href=d.href},380)};return a}
+let mio;
+function buildMob(items){
+  if(MSTYLE==='feed'){
+    const f=document.createElement('div');f.className='mfeed';items.forEach(d=>f.appendChild(mCard(d,'mcard')));cols.appendChild(f);
+    mio&&mio.disconnect();mio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');mio.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+    f.querySelectorAll('.mcard').forEach(c=>mio.observe(c));
   }
+}
+function apply(){build(CAT.items.filter(match))}
+apply();
+let lastT=performance.now();
+(function scroll(now){const dt=Math.min(50,now-lastT)/1000;lastT=now;
+  tracks.forEach(t=>{t.vel*=.9;
+    if(t.loop){const h=t.tr.scrollHeight/2+7;if(!h)return;const auto=(reduce||t.hover)?0:h/t.secs*dt;t.pos=((t.pos+t.dir*auto+t.vel*.12)%h+h)%h}
+    else{const max=Math.max(0,t.tr.scrollHeight-t.col.clientHeight);t.pos=Math.min(max,Math.max(0,t.pos+t.vel*.12))}
+    t.tr.style.transform=`translate3d(0,${-t.pos}px,0)`});
+  requestAnimationFrame(scroll)})(lastT);
 
-  window.__applyFilters      = applyFilters;
-  window.__setActiveTopic    = v => { activeTopic  = v; applyFilters(); };
-  window.__setActiveIntro    = v => { activeIntro  = v; applyFilters(); };
-  window.__setActiveSubcat   = v => { activeSubcat = v; applyFilters(); };
+const pl=document.getElementById('pl'),plm=document.getElementById('plm'),pli=document.getElementById('pli');
+function open(d){const p=PG(d);
+  if(d.vimeo)plm.innerHTML=`<div class="vbox"><iframe src="https://player.vimeo.com/video/${d.vimeo}?autoplay=1&color=E8008A&title=0&byline=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  else if(d.vid)plm.innerHTML=`<div class="vbox"><video src="${d.vid}" autoplay loop playsinline controls style="width:100%;height:100%"></video></div>`;
+  else plm.innerHTML=`<img src="${d.img}" alt="">`;
+  const tags=p?[['נושא',p.branch||p.style],['פתיח',p.el],['אורך',p.dur],['מוזיקה',p.mus]].filter(x=>x[1]&&x[1]!=='אחר'):TAGS(d).map(t=>['',t]);
+  pli.innerHTML=`<div class="cat">${d.c}</div><h2>${p?.title||d.t}</h2><p>${p?.desc||d.d||''}</p>`
+    +(tags.length?`<div class="tags">${tags.map(([k,v])=>`<span>${k?`<b>${k}:</b> `:''}${v}</span>`).join('')}</div>`:'')
+    +`<div class="go">${d.href?`<a class="ghost" href="${d.href}">כל הפרטים על המצגת ←</a>`:''}<a class="pill" href="https://wa.me/972526780531">רוצים כזו? הצעת מחיר</a></div>`;
+  pl.classList.add('on')}
+document.getElementById('plx').onclick=()=>{pl.classList.remove('on');plm.innerHTML='';pli.innerHTML=''};
+addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('plx').click()});
 
-  document.getElementById('load-more-btn')?.addEventListener('click', function() {
-    shown = Math.min(shown + STEP, total);
-    applyFilters();
-    const counter = document.getElementById('video-counter');
-    if (counter) counter.textContent = 'מציג ' + shown + ' מתוך ' + total;
-    if (shown >= total) {
-      const wrap = document.getElementById('load-more-wrap');
-      if (wrap) wrap.remove();
-    }
-  });
-</script>
+  </script>
+  <script is:inline slot="scripts" src="/n/lens.js"></script>
+  <script is:inline slot="scripts">mzLens('.tile')</script>
+</NewLayout>
 
-<script>
-  function setActive(btns: NodeListOf<Element>, value: string, attr: string) {
-    btns.forEach(b => {
-      const el = b as HTMLElement;
-      const isActive = (el.dataset[attr] ?? el.dataset.value) === value;
-      el.style.background = isActive ? '#6C22FF' : 'white';
-      el.style.color      = isActive ? 'white'   : '#6C22FF';
-    });
-  }
+<style is:global>
 
-  // topic filter
-  document.querySelectorAll('.topic-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const val = (btn as HTMLElement).dataset.value ?? '';
-      setActive(document.querySelectorAll('.topic-btn'), val, 'value');
-      (window as any).__setActiveTopic?.(val);
-    });
-  });
+body.catpage{--bg:#F3F1EC;--ink:#1D1A1B;--mute:#6f6a6e;--mag:#E8008A;--teal:#139C9A;--sand:#E6DED0;--line:#0000001a}
+*{box-sizing:border-box;margin:0;padding:0}
+html:has(body.catpage),body.catpage{height:100%}
+body.catpage{background:var(--bg);color:var(--ink);font-family:Heebo,sans-serif;overflow:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
-  // intro filter
-  document.querySelectorAll('.intro-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const val = (btn as HTMLElement).dataset.value ?? '';
-      setActive(document.querySelectorAll('.intro-btn'), val, 'value');
-      (window as any).__setActiveIntro?.(val);
-    });
-  });
+/* two-level header, like the reference */
+.util{display:flex;gap:28px;align-items:center;padding:8px 28px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.util .sp{margin-inline-start:auto;display:flex;gap:18px}
+.util b{color:var(--ink);font-weight:500}
+.main{display:flex;align-items:center;gap:26px;padding:12px 28px;border-bottom:1px solid var(--line);background:#fff6;backdrop-filter:blur(8px);position:relative;z-index:5}
+.hlogo{height:34px;width:auto;display:block}
+.main nav{display:flex;gap:22px;font-size:14px}
+.main nav a{display:flex;align-items:center;gap:6px}
+.main nav a i{width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;display:grid;place-items:center;font-style:normal}
+.main .end{margin-inline-start:auto;display:flex;align-items:center;gap:14px;font-size:14px}
+.pill{background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;display:inline-flex;align-items:center}
+.round{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin-inline-start:-6px;border:3px solid var(--bg)}
+.round.m{background:var(--mag)}
+.round svg{width:18px;height:18px}
 
-  // subcategory filter (קטגוריה "אחר")
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const filter = (btn as HTMLElement).dataset.filter || 'הכל';
-      setActive(document.querySelectorAll('.filter-btn'), filter, 'filter');
-      (window as any).__setActiveSubcat?.(filter);
-    });
-  });
+/* layout */
+.wrap{position:absolute;top:104px;bottom:0;inset-inline:0;display:grid;grid-template-columns:minmax(340px,33%) 1fr}
+.copy{padding:6vh 3.2vw 0 2vw;display:flex;flex-direction:column;justify-content:center;padding-bottom:10vh}
+.copy h1{font-weight:900;font-size:clamp(54px,6.6vw,112px);line-height:.92;letter-spacing:-.02em}
+.copy h1 span{display:block;overflow:hidden}
+.copy h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.copy h1 span:nth-child(2) i{animation-delay:.08s}.copy h1 span:nth-child(3) i{animation-delay:.16s}
+@keyframes up{to{transform:none}}
+.kick{font-weight:700;font-size:13px;color:var(--teal);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.kick b{background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px}
+.main nav a.on{color:var(--mag);font-weight:800}
+.tile.vo video{opacity:1;filter:grayscale(1) contrast(1.08);transition:filter .5s}
+.tile.vo:hover video{filter:none}
+.copy::before{content:"";position:absolute;width:700px;height:700px;border-radius:50%;right:-280px;top:-280px;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#E8008A) 26%,transparent),transparent 65%);pointer-events:none}
+.copy>*{position:relative;z-index:1}
+.copy h1 em{font-style:normal;color:var(--mag)}
+.copy p{font-size:16px;line-height:1.6;color:#3b373a;margin:22px 0 22px;max-width:440px}
+.copy p b{color:var(--ink)}
+.copy .row{display:flex;align-items:center;gap:22px}
+.copy .link{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.copy .link i{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;font-style:normal}
 
-  // Navigation to presentation page
-  document.querySelectorAll('.video-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const el = card as HTMLElement;
-      const slug = el.dataset.pageSlug;
-      if (slug) { window.location.href = '/matzget/' + slug; return; }
-      const id = el.dataset.videoId;
-      const content = document.getElementById('lightbox-content');
-      const lb = document.getElementById('video-lightbox');
-      if (!content || !lb || !id) return;
-      content.innerHTML = `<iframe src="https://player.vimeo.com/video/${id}?autoplay=1&color=7C3AED" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-      lb.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    });
-  });
+/* the moving columns */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 14px 0 2.4vw;overflow:hidden;height:100%;direction:ltr}
+.col{overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
+.track{display:flex;flex-direction:column;gap:14px;will-change:transform}
+@keyframes scroll{to{transform:translateY(-50%)}}
+.tile{position:relative;border-radius:22px;overflow:hidden;flex:none;cursor:pointer;opacity:0;transform:translateY(40px);animation:enter .8s cubic-bezier(.2,.8,.2,1) forwards;direction:rtl}
+@keyframes enter{to{opacity:1;transform:none}}
+.tile.ph{aspect-ratio:16/9;background:#ccc}
+.tile img,.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:filter .5s,transform .8s}
+.tile img{filter:grayscale(1) contrast(1.08)}
+.tile video{opacity:0;transition:opacity .4s}
+.tile:hover img{filter:none;transform:scale(1.05)}
+.tile:hover video{opacity:1}
+.tile .chip{z-index:2;position:absolute;inset-inline:8px;bottom:8px;background:#fff;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.3;transform:translateY(130%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tile .chip b{display:block;font-size:13px}
+.tile .chip span{color:var(--mag);font-weight:700;font-size:11px}
+.tile:hover .chip{transform:none}
+@media (hover:none){.tile .chip{transform:none}}
+.tile .play{z-index:2;position:absolute;top:10px;inset-inline-start:10px;width:28px;height:28px;border-radius:50%;background:#ffffffd9;display:grid;place-items:center;font-size:11px}
+.tile.w{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.tile.w.short{aspect-ratio:16/5}
+.tile.w b{font-size:clamp(20px,1.9vw,30px);font-weight:900;line-height:1}
+.tile.w small{font-size:13px;opacity:.85;margin-top:6px}
+.tile.w.mag{background:var(--mag)}.tile.w.teal{background:var(--teal)}.tile.w.ink{background:var(--ink)}.tile.w.sand{background:var(--sand);color:var(--ink)}
+.tile.w:hover{transform:scale(.98)}
+.tile.w .dots{position:absolute;top:16px;inset-inline-start:16px;display:flex;gap:4px}
+.tile.w .dots i{width:7px;height:7px;transform:rotate(45deg);background:#fff;opacity:.85}
 
-  function closeLightbox() {
-    const lb = document.getElementById('video-lightbox');
-    const content = document.getElementById('lightbox-content');
-    if (lb) lb.style.display = 'none';
-    if (content) content.innerHTML = '';
-    document.body.style.overflow = '';
-  }
+/* player */
+#pl{position:fixed;inset:0;z-index:50;background:#F3F1ECf2;backdrop-filter:blur(10px);display:none;place-items:center}
+#pl.on{display:grid}
+#pl video,#pl img{max-width:86vw;max-height:78vh;border-radius:22px;box-shadow:0 30px 80px #0003}
+#pl .vbox{width:min(84vw,1250px);aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px #0003;background:#000}
+#pl iframe{width:100%;height:100%;border:0;display:block}
+.tile.picked img{filter:none}.tile.picked{animation:pick .45s ease forwards!important}
+@keyframes pick{40%{transform:scale(.94)}100%{transform:scale(1)}}
+#pl .bar{position:absolute;top:22px;inset-inline:28px;display:flex;justify-content:space-between;align-items:center}
+#pl .bar b{font-size:18px}#pl .bar span{color:var(--mag);font-weight:700;font-size:13px;display:block}
 
-  document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
-  document.getElementById('video-lightbox')?.addEventListener('click', e => {
-    if (e.target === document.getElementById('video-lightbox')) closeLightbox();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-</script>
+.hlogo .lp{transform-box:fill-box;transform-origin:50% 100%}
+a:hover>.hlogo .lp6,a:hover>.hlogo .lp5{animation:wave .6s ease}a:hover>.hlogo .lp4{animation:wave .6s .07s ease}a:hover>.hlogo .lp1{animation:wave .6s .14s ease}a:hover>.hlogo .lp0{animation:wave .6s .21s ease}
+a:hover>.hlogo .lp2,a:hover>.hlogo .lp3{animation:tw .7s .1s ease}
+@keyframes wave{35%{transform:translateY(-12%)}70%{transform:translateY(3%)}}@keyframes tw{40%{transform:scale(1.5) rotate(45deg)}}
+
+@media (max-width:900px){.util{display:none}.main nav{display:none}.wrap{top:62px;grid-template-columns:1fr;grid-template-rows:auto 1fr}.copy{padding:20px 18px 10px}.copy p{margin:12px 0}.cols{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* dark panel on the right, like the spiral home */
+.copy{background:var(--card,#0B0A0E);color:#F6F4F2;border-radius:0;margin-inline-end:14px;padding-inline:3.2vw 2.6vw;position:relative;overflow:hidden}
+.copy::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;left:-160px;bottom:-200px;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#E8008A) 22%,transparent),transparent 65%);pointer-events:none}
+.copy h1 em{background:linear-gradient(90deg,#22C7C3,#E8008A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.copy p{color:#c9c9d2;font-weight:300;font-size:17px}
+.copy p b{color:#F6F4F2;font-weight:700}
+.kick{color:var(--acc,#22C7C3)}.kick b{background:#F6F4F2;color:#0B0A0E}
+.copy .pill{background:#F6F4F2;color:#0B0A0E}
+.copy .round{background:#F6F4F2;color:#0B0A0E;border-color:#0B0A0E}
+.copy .link{color:#F6F4F2}.copy .link i{background:#F6F4F2;color:#0B0A0E}
+
+/* dark top menu, like the spiral home */
+:root{--mz-fg:#F6F4F2;--mz-mute:#a5a2ab;--mz-panel:#141318f2;--mz-line:#ffffff1f;--mz-card:#ffffff12}
+.util{background:#0B0A0E;color:#8E8A94;border-bottom-color:#ffffff14}
+.util b,.util a{color:#d9d7dd}
+.main{background:#0B0A0E;border-bottom-color:#ffffff14;backdrop-filter:none}
+.hlogo .lp0,.hlogo .lp5,.hlogo .lp6{fill:#F6F4F2}
+.main nav a i{background:#F6F4F2;color:#0B0A0E}
+.main .pill{background:#F6F4F2;color:#0B0A0E}
+.main .round{border-color:#0B0A0E}
+
+/* header identical to the spiral home: no info bar, no lines */
+.util{display:none}
+.main{padding:18px 24px;gap:26px;border-bottom:0}
+.hlogo{height:40px}
+.main .end .round{display:none}
+.main .pill{padding:8px 16px;font-size:14px}
+.wrap{top:76px}
+.main nav.mz{gap:4px;font-size:14.5px}
+.main nav.mz a i{background:none;color:inherit;width:auto;height:auto;font-size:10px}
+
+/* ── filters inside the dark panel ── */
+.flt{margin:4px 0 22px;display:flex;flex-direction:column;gap:12px;max-width:470px;position:relative;z-index:1}
+.flt .grp{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.flt .grp>span{font-size:12px;color:#8E8A94;font-weight:500;min-width:44px}
+.flt button,.flt a{font-size:13px;padding:6px 13px;border-radius:999px;border:1px solid #ffffff2e;color:#d9d7dd;transition:background .25s,color .25s,border-color .25s}
+.flt button:hover,.flt a:hover{border-color:#ffffff80;color:#fff}
+.flt .on{background:#F6F4F2;color:#0B0A0E;border-color:#F6F4F2;font-weight:700}
+.flt .cats{padding-bottom:12px;border-bottom:1px solid #ffffff14}
+.flt .clear{font-size:12px;color:#22C7C3;border:0;padding:0;text-decoration:underline;display:none}
+.flt.has .clear{display:inline}
+.cols .empty{grid-column:1/-1;align-self:center;text-align:center;color:var(--mute);font-size:17px;direction:rtl}
+.cols .empty button{display:block;margin:14px auto 0;color:var(--mag);font-weight:700;text-decoration:underline}
+.tile .chip i{display:block;font-style:normal;color:var(--mute);font-size:11px;margin-top:3px}
+
+/* ── player with the presentation's own texts ── */
+#pl .box{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:26px;width:min(92vw,1380px);align-items:center}
+#pl .vbox{width:100%}
+#pl .info{background:#0B0A0E;color:#F6F4F2;border-radius:22px;padding:26px 24px;max-height:76vh;overflow:auto}
+#pl .info .cat{color:#22C7C3;font-size:12px;font-weight:700}
+#pl .info h2{font-size:24px;font-weight:800;line-height:1.15;margin:6px 0 12px}
+#pl .info p{font-size:14.5px;line-height:1.65;color:#c9c9d2;font-weight:300}
+#pl .info .tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#pl .info .tags span{font-size:12px;border:1px solid #ffffff2e;border-radius:999px;padding:4px 10px;color:#d9d7dd}
+#pl .info .tags span b{color:#8E8A94;font-weight:400}
+#pl .info .go{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+#pl .info .go a{text-align:center;justify-content:center}
+#pl .info .go .pill{background:#F6F4F2;color:#0B0A0E}
+#pl .info .go .ghost{border:1px solid #ffffff40;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700}
+@media (max-width:900px){#pl .box{grid-template-columns:1fr;gap:12px}#pl .info{max-height:38vh;padding:18px}#pl{overflow:auto;place-items:start center;padding-top:70px}.flt{margin-bottom:10px}}
+
+
+/* contact form + footer at the end of the page (phone, where the page scrolls); a dark band in the category colour */
+.catfoot{display:none}
+@media (max-width:900px){.catfoot{display:block;background:var(--card,#0B0A0E);background:linear-gradient(180deg,var(--card,#0B0A0E),#0B0A0E 60%);padding:64px 18px 0;margin-top:10px}}
+
+
+/* ── phone: feed of big cards ── */
+@media (max-width:900px){
+  .m-feed .cols,.m-rows .cols{display:block;padding:18px 0 70px;direction:rtl}
+  .mcard,.rc{display:block;text-decoration:none;color:var(--ink)}
+  .mcard .tile,.rc .tile{opacity:1;transform:none;animation:none;border-radius:18px;box-shadow:0 10px 28px #0000001f}
+  .mcard.picked .tile,.rc.picked .tile{animation:pick .4s ease forwards}
+  /* A: one big card per presentation, slides in from the right */
+  .mfeed{display:flex;flex-direction:column;gap:26px;padding:0 16px}
+  .mcard{opacity:0;transform:translateX(70px);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1)}
+  .mcard.on{opacity:1;transform:none}
+  .mcard .tx{padding:10px 4px 0}
+  .mcard .tx b{display:block;font-size:18px;font-weight:800;line-height:1.3}
+  .mcard .tx p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.mcard{opacity:1;transform:none}}
+
+
+/* phone: the dark panel scrolls away like a normal page and the pictures follow below it, full width, two columns */
+@media (max-width:900px){
+  html:has(body.catpage),body.catpage{height:auto}body.catpage{overflow-x:hidden;overflow-y:auto}
+  .wrap{position:static;display:block}
+  .copy{margin-inline-end:0;padding-bottom:34px}
+  .cols{height:auto;overflow:visible;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 10px 60px}
+  .col{overflow:visible;-webkit-mask:none;mask:none}
+  .track{display:flex;flex-direction:column;gap:10px;transform:none!important}
+}
+
+:root{--mz-fg:#F6F4F2;--mz-mute:#a5a2ab;--mz-panel:#141318f2;--mz-line:#ffffff1f;--mz-card:#ffffff12}.main .end>span{display:none}.main{gap:18px}
+@media (max-width:900px){.main .end .pill{display:none}}
+/* shared dark header sits on top; the panel starts under it */
+body.catpage header{background:#0B0A0E}
+
+</style>

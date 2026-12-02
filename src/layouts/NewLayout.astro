@@ -18,6 +18,10 @@ interface Props {
   formType?: string;
   /** hide the contact form + footer at the bottom (a page that places them itself) */
   noContact?: boolean;
+  /** extra class on <body> (a page that needs its own page-wide look) */
+  bodyClass?: string;
+  /** extra class on the contact section */
+  contactClass?: string;
 }
 
 const {
@@ -30,7 +34,9 @@ const {
   noindex = false,
   cur = '',
   formType = '',
-  noContact = false
+  noContact = false,
+  bodyClass = '',
+  contactClass = ''
 } = Astro.props;
 
 const navCats = await getNavCats();
@@ -133,10 +139,10 @@ if (pageUrl) {
     <link rel="stylesheet" href="/n/nav.css" />
     <link rel="stylesheet" href="/n/transitions.css" />
   </head>
-  <body>
+  <body class={bodyClass || undefined}>
     <NewHeader />
     <slot />
-    {!noContact && <section class="contact" id="contact"></section>}
+    {!noContact && <section class={`contact ${contactClass}`.trim()} id="contact"></section>}
 
     <script is:inline set:html={navData}></script>
     <slot name="scripts" />
