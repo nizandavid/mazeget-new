@@ -1,8 +1,8 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Contact from '../../components/Contact.astro';
+import NewLayout from '../../layouts/NewLayout.astro';
+import { getCatVideos } from '../../lib/navdata';
 import { getVideoPages, getVisibleVideoIds } from '../../lib/sheets';
+import { getVideoPagesCached } from '../../lib/navdata';
 
 export async function getStaticPaths() {
   let pages: Awaited<ReturnType<typeof getVideoPages>> = [];
@@ -122,251 +122,203 @@ const pageFaqSchema = JSON.stringify({
     "acceptedAnswer": { "@type": "Answer", "text": f.a }
   }))
 });
+
+// ── new design (2026-12-02) ──
+const SHORT: Record<string, string> = { bar_mitzva: 'bar', bat_mitzva: 'bat', birthday: 'birthday', wedding: 'wedding', trip: 'trip', other: 'other' };
+const COLORS: Record<string, [string, string]> = { bar: ['#0D2427', '#22C7C3'], bat: ['#26101F', '#E8008A'], birthday: ['#2A1812', '#FF7A59'], wedding: ['#27141C', '#F07AA6'], trip: ['#0E1B2E', '#4EA8FF'], other: ['#221E15', '#E3B65A'] };
+const short = SHORT[page.category_key] ?? 'other';
+const [card, acc] = COLORS[short] ?? COLORS.other;
+const catVideos = await getCatVideos(page.category_key);
+const me = catVideos.find(v => v.vimeo_id === page.vimeo_id);
+const poster = me?.thumbnail || '';
+const secs = me?.duration ? Math.round(me.duration) : 0;
+const lenTxt = secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} דק׳` : '';
+const allPages = await getVideoPagesCached();
+const pageBy = new Map(allPages.map(p => [p.vimeo_id, p]));
+// "more": the sheet's related picks first, then same topic, then the rest of the category; only ones with a page
+const withPage = catVideos.filter(v => v.vimeo_id !== page.vimeo_id && pageBy.has(v.vimeo_id));
+const relIds = page.related.map(r => r.id);
+const sameTopic = withPage.filter(v => page.branch && pageBy.get(v.vimeo_id)?.branch === page.branch);
+const pick = [...withPage.filter(v => relIds.includes(v.vimeo_id)), ...sameTopic, ...withPage]
+  .filter((v, i, a) => a.findIndex(x => x.vimeo_id === v.vimeo_id) === i).slice(0, 3)
+  .map(v => ({ href: `/matzget/${pageBy.get(v.vimeo_id)!.slug}`, img: v.thumbnail, title: pageBy.get(v.vimeo_id)!.title || v.title }));
+// the sheet's description often repeats the "על המצגת" text: show it once, by the video
+const nrm = (x: string) => (x || '').replace(/\s+/g, ' ').trim();
+const plain = (x: string) => nrm(x).replace(/[^\u0590-\u05FFa-zA-Z0-9 ]/g, '').replace(/ +/g, ' ');
+const dupS1 = !!page.section1 && plain(page.description).includes(plain(page.section1).slice(0, 45));
+const lead = dupS1 ? page.section1 : (page.description || '');
+const cards = [
+  { h: 'על המצגת', t: dupS1 ? '' : page.section1 },
+  { h: 'מה מיוחד במצגת הזאת', t: page.section2 },
+  { h: `רעיונות למצגת ${page.category_label}`, t: page.section3 },
+].filter(c => c.t);
+const tags = [['אירוע', page.detail_event], ['נושא', page.branch || page.detail_style], ['פתיח', page.detail_elements], ['אורך', lenTxt], ['מבנה', page.detail_duration], ['מוזיקה', page.detail_music]]
+  .filter(([, v]) => v && v !== 'אחר');
+const tw = page.title.split(' '), tlast = tw.pop();
+const catH1 = page.category_he || `מצגות ${page.category_label}`;
 ---
 
-<Layout
+<NewLayout
+  cur={short}
   title={`${page.title} | Mazeget`}
-  description={(page.description?.length > 155 ? page.description.slice(0, 152) + '...' : page.description) || `${page.section1?.slice(0, 150) || `מצגת וידאו ל${page.category_label} — מקצועית ומרגשת`}.`}
+  description={(page.description?.length > 155 ? page.description.slice(0, 152) + '...' : page.description) || `${page.section1?.slice(0, 150) || `מצגת וידאו ל${page.category_label} — מקצועית ומרגשת`}`}
   ogImage={thumbnailUrl}
   noindex={!indexable}
+  eventLabel={page.category_label}
+  formType={page.category_label}
+  bodyClass="projpage"
 >
   <script type="application/ld+json" is:inline set:html={videoSchema} slot="head"></script>
   <script type="application/ld+json" is:inline set:html={breadcrumbSchema} slot="head"></script>
   <script type="application/ld+json" is:inline set:html={pageFaqSchema} slot="head"></script>
-  <Header />
+  <style is:inline set:html={`:root{--card:${card};--acc:${acc}}`} slot="head"></style>
 
-  <!-- 1. כותרת + Breadcrumb -->
-  <section style="background:linear-gradient(145deg,#1e0a4a 0%,#4c1d95 55%,#7c3aed 100%); padding:3.5rem 6% 3rem; position:relative; overflow:hidden; text-align:center;">
-    <div style="position:absolute;width:500px;height:500px;border-radius:50%;background:#6d28d9;top:-200px;right:-100px;opacity:.25;filter:blur(60px);"></div>
-    <div style="position:absolute;width:350px;height:350px;border-radius:50%;background:#EC4899;bottom:-100px;left:-80px;opacity:.2;filter:blur(60px);"></div>
-    <div style="max-width:900px; margin:0 auto; position:relative; z-index:1;">
-
-      <!-- Breadcrumb -->
-      <nav style="display:flex; justify-content:center; align-items:center; gap:.5rem; font-size:.8rem; color:rgba(255,255,255,.55); margin-bottom:1.5rem; flex-wrap:wrap;">
-        <a href="/" style="color:rgba(255,255,255,.55); text-decoration:none;">בית</a>
-        <span>›</span>
-        <a href={`/מצגות/${page.category_key}`} style="color:rgba(255,255,255,.55); text-decoration:none;">{page.category_he}</a>
-        <span>›</span>
-        <span style="color:white;">{page.title}</span>
-      </nav>
-
-      <!-- Badge -->
-      <div style="display:inline-flex; align-items:center; gap:.5rem; background:rgba(255,255,255,.15); border-radius:50px; padding:.35rem 1rem; font-size:.78rem; font-weight:700; color:white; margin-bottom:1rem;">
-        {page.category_label}
+  <section class="hero">
+    <div class="backs"><a class="back" id="back" href={`/מצגות/${page.category_key}`}>→ חזרה ל{catH1}</a><a class="back alt" id="back2" href={`/מצגות/${page.category_key}`} hidden>{catH1} ←</a></div>
+    <div class="crumb"><a href="/">בית</a><span>›</span><a href={`/מצגות/${page.category_key}`}>{catH1}</a><span>›</span><span>{page.title}</span></div>
+    <div class="hgrid">
+      <div>
+        <div class="kick">{page.category_label}{page.branch ? ` · ${page.branch}` : ''}</div>
+        <h1 id="h1">{tw.join(' ')} <em>{tlast}</em></h1>
+        {lead && <p class="lead">{lead}</p>}
+        {tags.length > 0 && <div class="tags">{tags.map(([k, v]) => <span><b>{k}:</b> {v}</span>)}</div>}
+        <div class="ctas"><a class="pill" href="https://wa.me/972526780531">רוצים מצגת כזו? הצעת מחיר</a><a class="ghost" href="/מחירון">למחירון</a></div>
       </div>
-
-      <!-- כותרת -->
-      <h1 style="font-size:clamp(2rem,4vw,3rem); font-weight:900; color:white; margin:0; font-family:'Secular One',sans-serif; line-height:1.2;">
-        {page.title}
-      </h1>
-
-      {page.description && (
-        <p style="margin:1.2rem auto 0; max-width:600px; font-size:1.05rem; color:rgba(255,255,255,.8); line-height:1.7;">
-          {page.description}
-        </p>
-      )}
-
+      <div class="vside"><div class="vbox" id="vbox">
+        <iframe src={`https://player.vimeo.com/video/${page.vimeo_id}?color=E8008A&title=0&byline=0`} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title={page.title}></iframe>
+      </div></div>
     </div>
   </section>
 
-  <!-- 2. וידאו -->
-  <section style="background:#F8F7FF; padding:3rem 6%;">
-    <div style="max-width:860px; margin:0 auto;">
-      <div style="border-radius:20px; overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,.18); aspect-ratio:16/9;">
-        <iframe
-          src={`https://player.vimeo.com/video/${page.vimeo_id}?color=7C3AED&title=0&byline=0&portrait=0`}
-          style="width:100%; height:100%; display:block;"
-          frameborder="0"
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. תוכן + סיידבר -->
-  <section style="padding:0 6% 4rem; background:#F8F7FF;">
-    <div style="max-width:900px; margin:0 auto; display:grid; grid-template-columns:1fr 280px; gap:2.5rem; align-items:start;">
-
-      <!-- תיאור עם כותרות -->
-      <div style="text-align:right;">
-        {sections.map(s => (
-          <div style="margin-bottom:2rem;">
-            <h2 style="font-size:1.2rem; font-weight:900; color:#12023C; margin-bottom:.7rem; font-family:'Secular One',sans-serif; border-bottom:2px solid #EDE9FE; padding-bottom:.5rem;">
-              {s.title}
-            </h2>
-            <p style="color:#4b5563; line-height:1.9; font-size:.95rem; margin:0;">{s.text}</p>
-          </div>
-        ))}
-      </div>
-
-      <!-- סיידבר -->
-      <div style="position:sticky; top:90px;">
-
-        <!-- פרטי מצגת -->
-        {details.length > 0 && (
-          <div style="background:white; border-radius:16px; padding:1.4rem; border:1px solid #ede9fe; margin-bottom:1rem;">
-            <h3 style="font-size:.95rem; font-weight:900; color:#12023C; margin-bottom:1rem; text-align:right;">פרטי המצגת</h3>
-            <div style="display:flex; flex-direction:column; gap:.55rem;">
-              {details.map(d => (
-                <p style="font-size:.85rem; color:#374151; margin:0; text-align:right; line-height:1.5;">
-                  <span style="color:#6b7280;">{d.label}:</span> <strong style="color:#12023C;">{d.value}</strong>
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <!-- CTA -->
-        <div style="background:white; border-radius:16px; padding:1.4rem; border:1px solid #ede9fe; text-align:center;">
-          <p style="font-size:.82rem; color:#6b7280; margin-bottom:1rem; line-height:1.6;">גם ה{page.category_label} שלכם מגיע למצגת כזו</p>
-          <a href="/#contact" style="display:block; background:linear-gradient(135deg,#7C3AED,#4c1d95); color:white; padding:.85rem 1.5rem; border-radius:50px; font-weight:700; font-size:.88rem; text-decoration:none; margin-bottom:.7rem;">
-            הזמינו מצגת כזו ←
-          </a>
-          <a href="/מחירון" style="display:block; border:1.5px solid #7C3AED; color:#7C3AED; padding:.65rem 1.5rem; border-radius:50px; font-weight:600; font-size:.83rem; text-decoration:none;">
-            לצפייה במחירון
-          </a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. מצגות נוספות -->
-  {page.related.length > 0 && (
-    <section style="padding:4rem 6%; background:white;">
-      <div style="max-width:900px; margin:0 auto;">
-        <h2 style="font-size:1.5rem; font-weight:900; color:#12023C; margin-bottom:2rem; font-family:'Secular One',sans-serif; text-align:right;">
-          מצגות {page.category_label} נוספות
-        </h2>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem;">
-          {page.related.map((v, i) => (
-            <div style="border-radius:16px; overflow:hidden; background:#F8F7FF; box-shadow:0 4px 16px rgba(0,0,0,.06); cursor:pointer;" class="related-card" data-video-id={v.id}>
-              <div style="aspect-ratio:16/9; position:relative; background:#1a0533; overflow:hidden;">
-                <img src={`https://vumbnail.com/${v.id}.jpg`} alt={v.title} width="640" height="360" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
-                <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
-                  <div style="width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.9); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(0,0,0,.25);">
-                    <svg width="18" height="18" fill="#7C3AED" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  </div>
-                </div>
-              </div>
-              <div style="padding:.9rem 1rem; text-align:right;">
-                <div style="display:inline-block; background:#EDE9FE; color:#7C3AED; font-size:.65rem; font-weight:700; padding:.15rem .6rem; border-radius:50px; margin-bottom:.4rem;">{page.category_label}</div>
-                <h3 style="font-size:.88rem; font-weight:800; color:#12023C; margin:0;">{v.title}</h3>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div style="text-align:center; margin-top:2rem;">
-          <a href={`/מצגות/${page.category_key}`} style="display:inline-flex; align-items:center; gap:.5rem; border:2px solid #7C3AED; color:#7C3AED; padding:.7rem 2rem; border-radius:50px; font-weight:700; font-size:.88rem; text-decoration:none;">
-            לכל מצגות {page.category_label} ←
-          </a>
-        </div>
-      </div>
-    </section>
+  {cards.length > 0 && (
+    <div class="bodywrap l-cream"><section class="body">
+      {cards.map(c => <article class="sec"><div class="n"><i></i><i></i><i></i></div><h2>{c.h}</h2><p>{c.t}</p></article>)}
+    </section></div>
   )}
 
-  <!-- 5. כפתורי CTA + FAQ -->
-  <section style="padding:3rem 6% 4rem; background:#F8F7FF;">
-    <div style="max-width:900px; margin:0 auto;">
-
-      <!-- כפתורי ניווט -->
-      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-bottom:3.5rem;">
-        <a href={`/מצגות/${page.category_key}`} style="display:inline-flex; align-items:center; gap:.5rem; background:white; border:2px solid #7C3AED; color:#7C3AED; padding:.75rem 1.8rem; border-radius:50px; font-weight:700; font-size:.9rem; text-decoration:none;">
-          עוד מצגות {page.category_label} ←
-        </a>
-        <a href="/#contact" style="display:inline-flex; align-items:center; gap:.5rem; background:linear-gradient(135deg,#7C3AED,#4c1d95); color:white; padding:.75rem 1.8rem; border-radius:50px; font-weight:700; font-size:.9rem; text-decoration:none;">
-          רוצים מצגת כזו? דברו איתי ←
-        </a>
-      </div>
-
-      <!-- שאלות נפוצות -->
-      <h2 style="font-size:1.5rem; font-weight:900; color:#12023C; margin-bottom:1.5rem; font-family:'Secular One',sans-serif; text-align:right;">
-        שאלות נפוצות על מצגות {page.category_label}
-      </h2>
-      <div class="faq-list">
-        {faqs.map((item, i) => (
-          <div class="faq-item" data-index={i}>
-            <button class="faq-q" aria-expanded="false">
-              <span>{item.q}</span>
-              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="faq-a">
-              <p>{item.a}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-    </div>
+  <section class="pfaq">
+    <h2>שאלות נפוצות על מצגות {page.category_label}</h2>
+    {faqs.map(f => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
   </section>
 
-  <Contact />
+  {pick.length > 0 && (
+    <div class="morewrap"><section class="more">
+      <div class="hd"><h3>עוד {catH1}</h3><a href={`/מצגות/${page.category_key}`}>לכל המצגות ←</a></div>
+      <div class="row3">
+        {pick.map(x => <a class="tile" href={x.href}>{x.img && <img loading="lazy" src={x.img} alt="" />}<div class="chip"><span>{page.category_label}</span>{x.title}</div></a>)}
+      </div>
+    </section></div>
+  )}
+  <section class="band"><b>גם ה{page.category_label} שלכם מגיע למצגת כזו</b><p>מספרים לנו על האירוע, ואנחנו ממליצים מה יתאים.</p><a class="pill" href="https://wa.me/972526780531">דברו איתנו בוואטסאפ</a></section>
 
-</Layout>
+  <script is:inline slot="scripts" define:vars={{ poster, cat: page.category_key, catH1 }}>
+    // back: to wherever the visitor came from on this site (?from=spiral / home-<k>), otherwise to the category
+    (function(){const q=new URLSearchParams(location.search),from=q.get('from')||'',back=document.getElementById('back'),b2=document.getElementById('back2');
+      const ref=document.referrer&&new URL(document.referrer);
+      if(from==='spiral'){back.textContent='→ חזרה לספירלה';back.href='/#spiral'}
+      else if(from.startsWith('home-')){back.textContent='→ חזרה לדף הבית';back.href='/#sec-'+from.slice(5)}
+      else if(ref&&ref.origin===location.origin&&decodeURIComponent(ref.pathname).includes('/מצגות/'))back.onclick=e=>{e.preventDefault();history.back()};
+      if(from)b2.hidden=false;else b2.remove();
+      // the picture covers the player until the video has loaded (so the page transition lands on a picture, not a black box)
+      const vb=document.getElementById('vbox'),fr=vb.querySelector('iframe');if(!fr||!poster)return;
+      vb.style.position='relative';const im=document.createElement('img');im.className='mzposter';im.src=poster;im.alt='';
+      im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .6s;pointer-events:none;z-index:2';
+      vb.append(im);let done=false;const hide=()=>{if(done)return;done=true;im.style.opacity=0;setTimeout(()=>im.remove(),700)};
+      fr.addEventListener('load',()=>setTimeout(hide,700));setTimeout(hide,6000)})();
+  </script>
+  <script is:inline slot="scripts" src="/n/lens.js"></script>
+  <script is:inline slot="scripts">mzLens('.tile')</script>
+</NewLayout>
 
-<div id="video-lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:600; align-items:center; justify-content:center; padding:1rem;">
-  <button id="lightbox-close" style="position:absolute; top:1.2rem; left:1.2rem; background:rgba(255,255,255,.15); border:none; color:white; width:46px; height:46px; border-radius:50%; font-size:1.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
-  <div id="lightbox-content" style="width:min(900px,95vw); aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000;"></div>
-</div>
+<style is:global>
+body.projpage{--bg:#0B0A0E;--ink:#F6F4F2;--mute:#8E8A94;--mag:#E8008A;--teal:#139C9A;--lteal:#22C7C3;--sand:#E6DED0;--dark:#0B0A0E;--fg:#F6F4F2}
+*{box-sizing:border-box;margin:0;padding:0}
+body.projpage{background:var(--bg);color:var(--ink);font-family:Heebo,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pill{background:var(--fg);color:var(--dark);font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;display:inline-flex;align-items:center}
+.round{display:none}
+/* header — same as the other pages */
+.main{display:flex;align-items:center;gap:18px;padding:18px 24px;background:var(--dark);position:sticky;top:0;z-index:20}
+.hlogo{height:40px;width:auto;display:block}
+.hlogo .lp0,.hlogo .lp5,.hlogo .lp6{fill:var(--fg)}
+.main .end{margin-inline-start:auto;display:flex;align-items:center;gap:14px}
+.main .end>span{display:none}
+.main nav.mz{display:flex;gap:4px;font-size:14.5px}
+.hlogo .lp{transform-box:fill-box;transform-origin:50% 100%}
+a:hover>.hlogo .lp6,a:hover>.hlogo .lp5{animation:wave .6s ease}a:hover>.hlogo .lp4{animation:wave .6s .07s ease}a:hover>.hlogo .lp1{animation:wave .6s .14s ease}a:hover>.hlogo .lp0{animation:wave .6s .21s ease}
+@keyframes wave{35%{transform:translateY(-12%)}70%{transform:translateY(3%)}}
 
-<script>
-  document.querySelectorAll('.related-card').forEach(card => {
-    card.addEventListener('mouseenter', () => { (card as HTMLElement).style.transform = 'translateY(-4px)'; (card as HTMLElement).style.boxShadow = '0 12px 32px rgba(0,0,0,.12)'; });
-    card.addEventListener('mouseleave', () => { (card as HTMLElement).style.transform = ''; (card as HTMLElement).style.boxShadow = ''; });
-    card.addEventListener('click', () => {
-      const id = (card as HTMLElement).dataset.videoId;
-      const content = document.getElementById('lightbox-content');
-      const lb = document.getElementById('video-lightbox');
-      if (!content || !lb || !id) return;
-      content.innerHTML = `<iframe src="https://player.vimeo.com/video/${id}?autoplay=1&color=7C3AED" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-      lb.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    });
-  });
-  function closeLightbox() {
-    const lb = document.getElementById('video-lightbox');
-    const content = document.getElementById('lightbox-content');
-    if (lb) lb.style.display = 'none';
-    if (content) content.innerHTML = '';
-    document.body.style.overflow = '';
-  }
-  document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
-  document.getElementById('video-lightbox')?.addEventListener('click', e => { if (e.target === document.getElementById('video-lightbox')) closeLightbox(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+/* hero: dark, video first */
+.hero{background:var(--card,var(--dark));color:var(--fg);padding:26px 5vw 56px;position:relative;overflow:hidden}
+/* the category's colour bleeding in, like on the category page: behind the text (right) and a softer one under the video (left) */
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:760px;height:760px;right:-260px;top:-300px;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#E8008A) 26%,transparent),transparent 65%)}
+.hero::after{width:560px;height:560px;left:-200px;bottom:-280px;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#E8008A) 16%,transparent),transparent 65%)}
+.crumb{font-size:13px;color:#8E8A94;display:flex;gap:8px;margin-bottom:22px;position:relative;z-index:1}
+.crumb a:hover{color:var(--fg)}
+.back{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;border:1px solid #ffffff40;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;transition:background .25s,color .25s}
+.back:hover{background:var(--fg);color:var(--dark)}
+.backs{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.backs .back{margin:0}.back.alt{border-color:transparent;background:#ffffff14}
+.vbox video{width:100%;height:100%;display:block;background:#000}
+.hgrid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.9fr);gap:4vw;align-items:center;position:relative;z-index:1}
+.kick{color:var(--acc,var(--lteal));font-weight:700;font-size:13px;margin-bottom:12px}
+h1{font-weight:900;font-size:clamp(36px,4.2vw,68px);line-height:1;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#22C7C3,#E8008A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:17px;line-height:1.65;color:#c9c9d2;font-weight:300;margin:20px 0 24px;max-width:470px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
+.tags span{font-size:13px;border:1px solid #ffffff2e;border-radius:999px;padding:5px 12px;color:#d9d7dd}
+.tags span b{color:#8E8A94;font-weight:400}
+.vbox{aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 80px #0008}
+.vbox iframe{width:100%;height:100%;border:0;display:block}
+.ctas{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ctas .ghost{border:1px solid #ffffff40;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
 
-  // FAQ accordion
-  document.querySelectorAll('.faq-q').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.closest('.faq-item') as HTMLElement;
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
-      if (!isOpen) item.classList.add('open');
-    });
-  });
-</script>
+/* the texts */
+.body{max-width:1180px;margin:0 auto;padding:70px 5vw 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.body.two{grid-template-columns:repeat(2,1fr)}.body .sec.wide{grid-column:1/-1}.body .sec.wide p+p{margin-top:14px}
+/* the texts band: light (white / off-white) or dark — switchable while we decide */
+.bodywrap{transition:background .4s}
+.bodywrap.l-white{background:#FFFFFF}.bodywrap.l-cream{background:#F1EDE6}
+.bodywrap.l-white .sec{background:#F6F4F1;border-color:#0000000d}.bodywrap.l-cream .sec{background:#fff;border-color:#0000000a}
+.bodywrap.l-white .sec h2,.bodywrap.l-cream .sec h2{color:#1D1A1B}.bodywrap.l-white .sec p,.bodywrap.l-cream .sec p{color:#4a4548}
+.bodywrap.l-white .sec .n i,.bodywrap.l-cream .sec .n i{background:#E6DED0}
+.sec:nth-child(1) .n i:first-child,.sec:nth-child(2) .n i:nth-child(-n+2),.sec:nth-child(3) .n i{background:var(--acc,var(--mag))!important}
+.sec{background:#141319;border:1px solid #ffffff14;border-radius:22px;padding:28px 26px;position:relative}
+.sec .n{position:absolute;top:22px;inset-inline-end:24px;display:flex;gap:4px}
+.sec .n i{width:7px;height:7px;transform:rotate(45deg);background:#ffffff26}
+.sec:nth-child(1) .n i:first-child,.sec:nth-child(2) .n i:nth-child(-n+2),.sec:nth-child(3) .n i{background:var(--mag)}
+.sec h2{font-size:21px;font-weight:800;margin-bottom:12px;line-height:1.2}
+.sec p{font-size:15.5px;line-height:1.85;color:#c9c9d2;font-weight:300}
 
-<style>
-  .related-card { transition: transform .2s, box-shadow .2s; }
-
-  /* FAQ */
-  .faq-list { display: flex; flex-direction: column; gap: .6rem; }
-  .faq-item { background: white; border-radius: 14px; border: 1px solid #ede9fe; overflow: hidden; }
-  .faq-q {
-    width: 100%; display: flex; align-items: center; justify-content: space-between;
-    gap: 1rem; padding: 1.1rem 1.3rem; background: none; border: none; cursor: pointer;
-    font-size: .97rem; font-weight: 700; color: #12023C; text-align: right; direction: rtl;
-  }
-  .faq-q:hover { background: #faf8ff; }
-  .faq-icon { flex-shrink: 0; transition: transform .25s; }
-  .faq-item.open .faq-icon { transform: rotate(180deg); }
-  .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; }
-  .faq-item.open .faq-a { max-height: 200px; }
-  .faq-a p { margin: 0; padding: .2rem 1.3rem 1.1rem; font-size: .9rem; color: #4b5563; line-height: 1.75; text-align: right; direction: rtl; }
-
-  @media (max-width: 768px) {
-    div[style*="grid-template-columns:1fr 280px"] { grid-template-columns: 1fr !important; }
-    div[style*="position:sticky"] { position: static !important; }
-    div[style*="grid-template-columns:repeat(3,1fr)"] { grid-template-columns: 1fr !important; }
-  }
+/* more from this category */
+.more{max-width:1180px;margin:0 auto;padding:56px 5vw 90px}
+/* "more" band: the category shade, lifted a little toward its accent so it differs from the top */
+.morewrap{background:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,var(--acc,#E8008A) 14%,transparent),transparent 70%),color-mix(in srgb,var(--card,#141319) 86%,var(--acc,#E8008A))}
+.more .hd a{color:var(--acc,var(--mag))!important}
+.more .hd{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}
+.more h3{font-size:28px;font-weight:900}
+.more .hd a{font-weight:700;font-size:14px;color:var(--mag)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#1a1a22;display:block}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);transition:filter .5s,transform .8s}
+.tile:hover img{filter:none;transform:scale(1.05)}
+.tile .chip{z-index:2;position:absolute;inset-inline:8px;bottom:8px;background:#fff;color:#1D1A1B;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;transform:translateY(130%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .chip{transform:none}
+@media (hover:none){.tile .chip{transform:none}}
+.tile .chip span{display:block;color:var(--mag);font-size:11px}
+.band{background:#141319;border-top:1px solid #ffffff14;color:var(--fg);text-align:center;padding:60px 5vw}
+.band b{display:block;font-size:clamp(26px,3vw,42px);font-weight:900;margin-bottom:8px}
+.band p{color:#a5a2ab;margin-bottom:22px}
+@media (max-width:900px){.main nav.mz{display:none}.hgrid{grid-template-columns:1fr}.hgrid .vside{order:-1}.body,.row3{grid-template-columns:1fr}.body{padding-top:36px}.body.two{grid-template-columns:1fr}}
+/* the shared header is fixed on top: the hero starts below it */
+body.projpage .hero{padding-top:104px}
+/* FAQ on the presentation page (Google shows these; they must be on the page) */
+.pfaq{max-width:820px;margin:0 auto;padding:56px 22px 30px}
+.pfaq h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin-bottom:10px}
+.pfaq details{border-bottom:1px solid #ffffff1f}
+.pfaq summary{list-style:none;cursor:pointer;padding:16px 4px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+.pfaq summary::-webkit-details-marker{display:none}
+.pfaq summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1;transition:transform .3s}
+.pfaq details[open] summary::after{transform:rotate(45deg)}
+.pfaq details p{padding:0 4px 18px;color:#c9c9d2;line-height:1.7}
 </style>

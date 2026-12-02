@@ -1,6 +1,6 @@
 // Small, build-time data that every page of the new design needs (menu thumbnails, category names and URLs).
 // Fetched once per build and shared, so 300+ pages don't each hit the Google Sheet.
-import { getVideosForCategory } from './sheets';
+import { getVideosForCategory, getVideoPages, type Video } from './sheets';
 import { showcases } from '../data/ai-showcases';
 
 // short keys used by the new design's scripts → the real site's URLs (unchanged, Google knows them)
@@ -39,4 +39,16 @@ export function getNavCats(): Promise<NavCats> {
     return out;
   })();
   return cached;
+}
+
+// one fetch per category / per build, shared by every presentation page
+const catCache = new Map<string, Promise<Video[]>>();
+export function getCatVideos(sheetKey: string): Promise<Video[]> {
+  if (!catCache.has(sheetKey)) catCache.set(sheetKey, getVideosForCategory(sheetKey).catch(() => []));
+  return catCache.get(sheetKey)!;
+}
+let pagesCache: ReturnType<typeof getVideoPages> | null = null;
+export function getVideoPagesCached() {
+  if (!pagesCache) pagesCache = getVideoPages().catch(() => []);
+  return pagesCache;
 }

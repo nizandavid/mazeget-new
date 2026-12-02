@@ -1,588 +1,145 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Contact from '../../components/Contact.astro';
+import NewLayout from '../../layouts/NewLayout.astro';
 import { showcases } from '../../data/ai-showcases';
 
+// AI gallery in the new design (2026-12-02). Same text sections as before, so Google keeps what it ranks.
 const all = showcases;
 const allTags = [...new Set(all.flatMap(s => s.tags ?? []))];
+const ideas = [
+  { icon: '👸', text: 'להפוך את הילדה לנסיכה מהאגדות' }, { icon: '🌍', text: 'ליצור סצנה של טיול דמיוני בעולם' },
+  { icon: '🎬', text: 'לשלב פתיחה קולנועית מיוחדת' }, { icon: '🎵', text: 'ליצור שיר אישי בעזרת AI' },
+  { icon: '🎤', text: 'לשלב ברכה בקול מוכר' }, { icon: '⚽', text: 'סלפי עם כוכבי ספורט אהובים' },
+  { icon: '🗼', text: 'לשים את הילד בכל מקום בעולם' }, { icon: '✨', text: 'תמונה שמתחילה לזוז ולחיות' },
+];
+const kinds = [
+  { icon: '🎬', h: 'וידאו AI', items: ['טרנספורמציות וסצנות בתנועה', 'אנימציות על תמונות סטילס', 'אפקטים קולנועיים מרהיבים', 'פתיחות קולנועיות ייחודיות'] },
+  { icon: '🖼️', h: 'תמונות AI', items: ['סצנות דמיוניות שלא צולמו', 'רקעים מיוחדים ומרהיבים', 'קומפוזיציות ייחודיות', 'עולמות פנטזיה ואגדה'] },
+  { icon: '🎵', h: 'אודיו AI', items: ['שירים מותאמים אישית', 'דיבוב בקולות מוכרים', 'ברכות קוליות ייחודיות', 'מוזיקת רקע מותאמת'] },
+];
+const steps = ['שולחים תמונות', 'אנחנו מציעים רעיונות', 'יוצרים עם AI', 'משלבים במצגת', 'מצגת מרגשת ובלתי נשכחת'];
+const faqs = [
+  { q: 'מה זה בעצם סרטון AI במצגת?', a: 'מצגת וידאו מקצועית מהתמונות שלכם, עם תוספת של רגע אחד (או כמה) שנוצר בעזרת בינה מלאכותית. למשל: תמונה שמתחילה לזוז, סצנה דמיונית, דיבוב בקול מוכר, או סלפי עם כוכב. הרגע הזה הוא מה שכולם מדברים עליו אחרי האירוע.' },
+  { q: 'לאיזה אירועים מתאים סרטון AI?', a: 'לכל אירוע — מצגת בר מצווה עם AI, מצגת בת מצווה עם בינה מלאכותית, יום הולדת, חתונה או פרישה. בכל אירוע יש רגע שיכול להפוך לבלתי נשכח.' },
+  { q: 'כמה זה עולה?', a: 'קליפ AI בתוך המצגת עולה ₪120 לכל 12 שניות. סרט AI עם קריינות עולה ₪600 לדקה. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית. <a href="/מחירון">למחשבון המחיר ←</a>' },
+  { q: 'צריך לשלוח תמונות מיוחדות?', a: 'לא. תמונה רגילה מהטלפון עובדת מצוין. אנחנו מסבירים בדיוק מה צריך לפי הרגע שתרצו ליצור.' },
+  { q: 'האם זה נראה אמיתי?', a: 'תלוי בסוג. סרטוני תנועה מתמונה נראים מרהיבים. תמונות AI צריכות הנחיה נכונה — אנחנו יודעים מה עובד ומה לא, ורק מציעים מה שיראה טוב באמת.' },
+  { q: 'אפשר להוסיף AI למצגת שכבר הזמנתי?', a: 'בהחלט. אפשר להוסיף סרטון AI בכל שלב — גם אם כבר התחלנו לעבוד יחד.' },
+  { q: 'כמה זמן לוקח?', a: 'סרטון AI מוסיף בדרך כלל 2–4 ימים לזמן ההכנה. לאירועים דחופים — שלחו הודעה ונתאים.' },
+];
+const plain = (h: string) => h.replace(/<[^>]+>/g, '');
 ---
 
-<Layout
+<NewLayout cur="ai" bodyClass="aipage" eventLabel="סרטון AI"
   title="סרטוני AI למצגות — אפקטים, דיבוב ויצירות מיוחדות"
-  description="אלמנטים מיוחדים, אפקטים וסצנות שנוצרים בעזרת AI — סרטוני AI שהופכים כל מצגת לחוויה בלתי נשכחת."
->
-  <Header />
+  description="אלמנטים מיוחדים, אפקטים וסצנות שנוצרים בעזרת AI — סרטוני AI שהופכים כל מצגת לחוויה בלתי נשכחת.">
+  <main>
+    <section class="hero">
+      <div class="kick">סרטוני AI</div>
+      <h1>מצגות וידאו עם סרטוני AI — <em>מהתמונות שלכם לחוויה שכולם יזכרו</em></h1>
+      <p>תמונה שמתחילה לזוז. ילד שמופיע בסט של Harry Potter. ברכה מרונלדו. אנחנו משלבים סרטון AI אחד שהופך מצגת טובה לבלתי נשכחת.</p>
+    </section>
 
-  <!-- ═══ HERO ═══ -->
-  <section id="ai-hero" style="background: #2e0975; padding: 5rem 1.5rem 5.5rem; text-align: center; position: relative; overflow: hidden;">
-    <div style="position: relative; z-index: 1; max-width: 800px; margin: 0 auto;" class="reveal">
-      <div style="display: inline-block; background: linear-gradient(90deg, #E879F9, #A855F7); color: white; font-size: .72rem; font-weight: 800; letter-spacing: 2px; padding: .35rem 1.1rem; border-radius: 50px; margin-bottom: 1.5rem; box-shadow: 0 4px 18px rgba(232,121,249,.45);">
-        חדש — סרטוני AI
-      </div>
-      <h1 style="font-family: 'Secular One', sans-serif; font-size: clamp(2.6rem, 6vw, 4.2rem); color: white; margin: 0 0 1.2rem; line-height: 1.1;">
-        מצגות וידאו עם סרטוני AI — מהתמונות שלכם לחוויה שכולם יזכרו
-      </h1>
-      <p style="font-size: clamp(1rem, 2.2vw, 1.15rem); color: rgba(255,255,255,0.82); line-height: 1.75; max-width: 640px; margin: 0 auto;">
-        תמונה שמתחילה לזוז. ילד שמופיע בסט של Harry Potter. ברכה מרונלדו.<br><br>
-        אנחנו משלבים סרטון AI אחד שהופך מצגת טובה לבלתי נשכחת.
-      </p>
+    <div class="aifeat reveal">
+      <video id="aiFeat" muted loop playsinline preload="none" poster="" data-src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20soccer%20titled%20compressed.mp4"></video>
+      <button class="snd" id="aiSnd" aria-label="הפעלת סאונד">🔇 מומלץ להפעיל סאונד</button>
+      <a class="story" href="/שדרוגי-ai/nadav-soccer">📖 לסיפור המלא מאחורי הסרטון ←</a>
     </div>
-  </section>
 
-  <!-- ═══ VIDEO ═══ -->
-  <div id="ai-video-section" style="position:relative; line-height:0; background:#F5F3FF; direction:ltr;">
-    <video id="ai-section-video" autoplay muted loop playsinline preload="none" style="width:75%; display:block; margin:0 auto; object-fit:contain;">
-      <source data-src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20soccer%20titled%20compressed.mp4" type="video/mp4" />
-    </video>
-    <div style="position:absolute; bottom:-28px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; z-index:10;">
-      <button id="ai-section-sound-btn" class="sound-round-btn">
-        <svg id="ai-section-icon-muted" width="26" height="26" viewBox="0 0 24 24" fill="white">
-          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-        </svg>
-        <svg id="ai-section-icon-on" width="26" height="26" viewBox="0 0 24 24" fill="white" style="display:none;">
-          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM19 12c0-2.95-1.68-5.5-4.15-6.78v2.22c1.55 1.1 2.58 2.88 2.58 4.56s-1.03 3.46-2.58 4.56v2.22C17.32 17.5 19 14.95 19 12z"/>
-        </svg>
-      </button>
-      <span id="ai-section-sound-label" style="font-size:.72rem; font-weight:700; color:#4c1d95; white-space:nowrap; background:white; box-shadow:0 2px 8px rgba(0,0,0,.1); padding:.2rem .75rem; border-radius:50px;">מומלץ להפעיל סאונד</span>
+    <h2 class="sec-h reveal">כל הדוגמאות</h2>
+    <div class="achips" id="chips">
+      <button class="on" data-t="">הכל</button>
+      {allTags.map(t => <button data-t={t}>{t}</button>)}
     </div>
-  </div>
-  <!-- spacer for sound button -->
-  <div id="ai-video-spacer" style="height:44px; background:#F5F3FF;"></div>
-
-  <!-- CTA to nadav story page -->
-  <div id="ai-video-cta" style="background:#F5F3FF; text-align:center; padding: 1.5rem 1rem 0;">
-    <a href="/שדרוגי-ai/nadav-soccer" style="display:inline-flex; align-items:center; gap:.6rem; background:linear-gradient(90deg,#6C22FF,#E879F9); color:white; font-weight:800; font-size:.95rem; padding:.75rem 2rem; border-radius:50px; text-decoration:none; box-shadow:0 6px 24px rgba(108,34,255,.35);">
-      📖 לסיפור המלא מאחורי הוידאו ←
-    </a>
-  </div>
-
-  <!-- ═══ ALL SHOWCASES PAGINATED ═══ -->
-  <section style="padding: 5rem 1.5rem; background: #F5F3FF;" id="showcases-section">
-    <div style="max-width: 1100px; margin: 0 auto;">
-      <div style="text-align: center; margin-bottom: 3rem;" class="reveal">
-        <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: #12023C; margin: 0 0 .75rem;">
-          כל הדוגמאות
-        </h2>
-        <p style="color: #6C22FF; font-size: 1rem;" id="ai-page-info"></p>
-      </div>
-
-      <!-- Tag filter chips -->
-      <div id="ai-tag-filter" style="display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-bottom:2.5rem;">
-        <button class="tag-chip active" data-tag="">הכל</button>
-        {allTags.map(tag => (
-          <button class="tag-chip" data-tag={tag}>{tag}</button>
-        ))}
-      </div>
-
-      {all.map((s, i) => (
-        <div class="showcase-item" data-index={i} data-tags={s.tags?.join(',') || ''} data-default-hidden={s.hideFromGrid ? 'true' : ''} style="display: none; margin-bottom: 3.5rem; background: white; border-radius: 28px; padding: 2.5rem; box-shadow: 0 4px 32px rgba(108,34,255,.08);">
-
-          <!-- כותרת -->
-          <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="display: inline-block; background: linear-gradient(90deg, #6C22FF, #E879F9); color: white; font-size: .72rem; font-weight: 800; letter-spacing: 2px; padding: .35rem 1.1rem; border-radius: 50px; margin-bottom: 1rem;">
-              {s.badge}
-            </div>
-            <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); color: #12023C; margin: 0 0 .75rem;">
-              {s.title}
-            </h2>
-            <p style="color: #555; font-size: 1rem; max-width: 560px; margin: 0 auto; line-height: 1.7;" set:html={s.description}></p>
-          </div>
-
-          <!-- תוכן לפי סוג -->
-          {(s.type === 'image-video' || s.type === 'selfie') && (
-            <div class="ai-compare-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; margin-bottom: 1.5rem;">
-              <div style="text-align: center;">
-                <div style={`border-radius: 20px; overflow: hidden; box-shadow: 0 8px 40px rgba(108,34,255,.12);${s.portraitPair ? ' width: fit-content; margin: 0 auto;' : ''}`}>
-                  <img src={s.type === 'selfie' ? s.portrait!.src : s.original!.src} alt={s.type === 'selfie' ? s.portrait!.alt : s.original!.alt} width={s.portraitPair ? undefined : 600} height={s.portraitPair ? undefined : 300} style={s.portraitPair ? 'height: 300px; width: auto; display: block;' : 'width: 100%; height: 300px; object-fit: cover; display: block;'} loading="lazy" />
-                </div>
-                <div style="margin-top: 1rem; display: inline-block; background: white; color: #6C22FF; font-weight: 700; font-size: .85rem; padding: .45rem 1.2rem; border-radius: 50px; box-shadow: 0 2px 12px rgba(108,34,255,.15);">
-                  {s.type === 'selfie' ? s.portrait!.label : s.original!.label}
-                </div>
-              </div>
-              <div style="text-align: center;">
-                {s.aiResult!.isVideo ? (
-                  s.videoStyle === 'portrait' ? (
-                    <video data-src={s.thumbnail} preload="none" autoplay loop muted playsinline style="height: 300px; width: auto; display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5);"></video>
-                  ) : (
-                    <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5);">
-                      <video data-src={s.thumbnail} preload="none" autoplay loop muted playsinline style="width: 100%; height: 300px; object-fit: cover; display: block;"></video>
-                    </div>
-                  )
-                ) : (
-                  <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5);">
-                    <img src={s.aiResult!.src} alt={s.aiResult!.alt || s.title} width="600" height="300" style="width: 100%; height: 300px; object-fit: cover; display: block;" loading="lazy" />
-                  </div>
-                )}
-                <div style="margin-top: 1rem; display: inline-block; background: linear-gradient(90deg, #E879F9, #6C22FF); color: white; font-weight: 700; font-size: .85rem; padding: .45rem 1.2rem; border-radius: 50px;">
-                  {s.aiResult!.label}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {s.type === 'portrait-scenes' && (
-            <div class="ai-compare-grid" style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: start; margin-bottom: 1.5rem;">
-              <div style="text-align: center;">
-                <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 8px 40px rgba(108,34,255,.12);">
-                  <img src={s.portrait!.src} alt={s.portrait!.alt} width="600" height="280" style="width: 100%; height: 280px; object-fit: cover; display: block;" loading="lazy" />
-                </div>
-                <div style="margin-top: 1rem; display: inline-block; background: white; color: #6C22FF; font-weight: 700; font-size: .85rem; padding: .45rem 1.2rem; border-radius: 50px; box-shadow: 0 2px 12px rgba(108,34,255,.15);">
-                  {s.portrait!.label || 'תמונה מקורית'}
-                </div>
-              </div>
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
-                {s.scenarios!.map(sc => (
-                  <div style="text-align: center;">
-                    <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 30px rgba(232,121,249,.35);">
-                      <img src={sc.src} alt={sc.alt} width="300" height="200" style="width: 100%; height: 200px; object-fit: cover; display: block;" loading="lazy" />
-                    </div>
-                    <p style="margin-top: .6rem; color: #6C22FF; font-size: .82rem; font-weight: 600;">{sc.caption}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {s.type === 'grid-video' && (
-            <div class="ai-compare-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; margin-bottom: 1.5rem;">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                {s.gridImages!.map(img => (
-                  <div style="text-align: center;">
-                    <div style="border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(108,34,255,.12);">
-                      <img src={img.src} alt={img.alt} width="300" height="160" style="width: 100%; height: 160px; object-fit: cover; display: block;" loading="lazy" />
-                    </div>
-                    <p style="margin-top: .5rem; color: #555; font-size: .78rem;">{img.caption}</p>
-                  </div>
-                ))}
-              </div>
-              <div style="text-align: center;">
-                {s.videoStyle === 'portrait' ? (
-                  <div style="position:relative; display:inline-block;">
-                    <video data-src={s.mainVideo} preload="none" autoplay loop muted playsinline style="height: 300px; width: auto; display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5);"></video>
-                    {s.hasSound && (
-                      <button class="sound-btn" onclick="toggleSound(this)" title="הפעל צליל">
-                        <svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.9 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5); position:relative;">
-                    <video data-src={s.mainVideo} preload="none" autoplay loop muted playsinline style="width: 100%; height: 300px; object-fit: cover; display: block;"></video>
-                    {s.hasSound && (
-                      <button class="sound-btn" onclick="toggleSound(this)" title="הפעל צליל">
-                        <svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.9 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-                      </button>
-                    )}
-                  </div>
-                )}
-                <p style="margin-top: 1rem; color: #E879F9; font-size: .85rem; font-weight: 700;">{s.videoCaption}</p>
-              </div>
-            </div>
-          )}
-
-          {(s.type === 'single-video' || s.type === 'single-video-wide') && (
-            <div style="text-align: center; margin-bottom: 1.5rem;">
-              {s.videoStyle === 'portrait' ? (
-                <div style="position:relative; display:inline-block;">
-                  <video data-src={s.thumbnail} preload="none" autoplay loop muted playsinline style="height: 360px; width: auto; display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5);"></video>
-                  {s.hasSound && <button class="sound-btn" onclick="toggleSound(this)" title="הפעל צליל">🔇</button>}
-                </div>
-              ) : (
-                <div style="max-width: 700px; margin: 0 auto; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.5); position:relative;">
-                  <video data-src={s.thumbnail} preload="none" autoplay loop muted playsinline style="width: 100%; display: block;"></video>
-                  {s.hasSound && <button class="sound-btn" onclick="toggleSound(this)" title="הפעל צליל">🔇</button>}
-                </div>
-              )}
-              <p style="margin-top: 1rem; color: #E879F9; font-size: .85rem; font-weight: 700;">{s.videoCaption}</p>
-            </div>
-          )}
-
-          <!-- קישור לסיפור המלא -->
-          <div style="text-align: center; margin-top: .5rem;">
-            <a href={`/שדרוגי-ai/${s.slug}`} style="display: inline-block; border: 2px solid #6C22FF; color: #6C22FF; font-weight: 700; font-size: .9rem; padding: .6rem 1.8rem; border-radius: 50px; text-decoration: none; transition: background .2s, color .2s;">
-              לסיפור המלא ←
-            </a>
-          </div>
-        </div>
+    <div class="aigrid" id="aigrid">
+      {all.map(s => (
+        <a class="aic reveal" href={`/שדרוגי-ai/${s.slug}`} data-tags={(s.tags ?? []).join(',')} data-hide={s.hideFromGrid ? '1' : ''}>
+          <span class="tile">{s.thumbnailIsVideo ? <video muted loop playsinline preload="none" data-src={s.thumbnail}></video> : <img loading="lazy" src={s.thumbnail} alt={s.title} />}</span>
+          <span class="tx"><small>{s.badge}</small><b>{s.title}</b><i set:html={s.description}></i></span>
+        </a>
       ))}
-
-      <!-- Pagination -->
-      <div id="ai-pagination" style="display: flex; justify-content: center; align-items: center; gap: .6rem; margin-top: 1rem;"></div>
     </div>
-  </section>
+    <button class="pill" id="more">עוד דוגמאות</button>
 
-  <!-- ═══ CATEGORIES ═══ -->
-  <section style="padding: 5rem 1.5rem; background: white;">
-    <div style="max-width: 1100px; margin: 0 auto;">
-      <div style="text-align: center; margin-bottom: 3rem;" class="reveal">
-        <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: #12023C; margin: 0;">מה אפשר לעשות עם AI</h2>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem;">
-        <div class="reveal" style="background: #F5F3FF; border-radius: 24px; padding: 2rem 1.75rem; text-align: right;">
-          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎬</div>
-          <h3 style="font-family: 'Secular One', sans-serif; font-size: 1.25rem; color: #12023C; margin: 0 0 1rem;">וידאו AI</h3>
-          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; color: #555; font-size: .92rem; line-height: 1.55;">
-            <li>✓ טרנספורמציות וסצנות בתנועה</li>
-            <li>✓ אנימציות על תמונות סטילס</li>
-            <li>✓ אפקטים קולנועיים מרהיבים</li>
-            <li>✓ פתיחות קולנועיות ייחודיות</li>
-          </ul>
-        </div>
-        <div class="reveal" style="background: #F5F3FF; border-radius: 24px; padding: 2rem 1.75rem; text-align: right;">
-          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🖼️</div>
-          <h3 style="font-family: 'Secular One', sans-serif; font-size: 1.25rem; color: #12023C; margin: 0 0 1rem;">תמונות AI</h3>
-          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; color: #555; font-size: .92rem; line-height: 1.55;">
-            <li>✓ סצנות דמיוניות שלא צולמו</li>
-            <li>✓ רקעים מיוחדים ומרהיבים</li>
-            <li>✓ קומפוזיציות ייחודיות</li>
-            <li>✓ עולמות פנטזיה ואגדה</li>
-          </ul>
-        </div>
-        <div class="reveal" style="background: #F5F3FF; border-radius: 24px; padding: 2rem 1.75rem; text-align: right;">
-          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎵</div>
-          <h3 style="font-family: 'Secular One', sans-serif; font-size: 1.25rem; color: #12023C; margin: 0 0 1rem;">אודיו AI</h3>
-          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; color: #555; font-size: .92rem; line-height: 1.55;">
-            <li>✓ שירים מותאמים אישית</li>
-            <li>✓ דיבוב בקולות מוכרים</li>
-            <li>✓ ברכות קוליות ייחודיות</li>
-            <li>✓ מוזיקת רקע מותאמת</li>
-          </ul>
-        </div>
-      </div>
+    <h2 class="sec-h reveal">מה אפשר לעשות עם AI</h2>
+    <div class="kinds">
+      {kinds.map(k => <div class="reveal"><span class="ic">{k.icon}</span><b>{k.h}</b><ul>{k.items.map(i => <li>{i}</li>)}</ul></div>)}
     </div>
-  </section>
 
-  <!-- ═══ AI IDEAS ═══ -->
-  <section style="padding: 5rem 1.5rem; background: #1e0a50;">
-    <div style="max-width: 1100px; margin: 0 auto;">
-      <div style="text-align: center; margin-bottom: 3rem;" class="reveal">
-        <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: white; margin: 0 0 .75rem;">רעיונות למצגות עם AI</h2>
-        <p style="color: rgba(255,255,255,.6); font-size: 1rem; max-width: 500px; margin: 0 auto;">אפשר לשלב בכל אירוע — בר מצווה, בת מצווה, יום הולדת, חתונה</p>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem;">
-        {[
-          { icon: '👸', text: 'להפוך את הילדה לנסיכה מהאגדות' },
-          { icon: '🌍', text: 'ליצור סצנה של טיול דמיוני בעולם' },
-          { icon: '🎬', text: 'לשלב פתיחה קולנועית מיוחדת' },
-          { icon: '🎵', text: 'ליצור שיר אישי בעזרת AI' },
-          { icon: '🎤', text: 'לשלב ברכה בקול מוכר' },
-          { icon: '⚽', text: 'סלפי עם כוכבי ספורט אהובים' },
-          { icon: '🗼', text: 'לשים את הילד בכל מקום בעולם' },
-          { icon: '✨', text: 'תמונה שמתחילה לזוז ולחיות' },
-        ].map(idea => (
-          <div class="reveal" style="background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 1.2rem 1.4rem; display: flex; align-items: center; gap: .9rem;">
-            <span style="font-size: 1.8rem; flex-shrink: 0;">{idea.icon}</span>
-            <p style="color: rgba(255,255,255,.85); font-size: .9rem; font-weight: 600; margin: 0; line-height: 1.45;">{idea.text}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+    <h2 class="sec-h reveal">רעיונות למצגות עם AI</h2>
+    <p class="sub reveal">אפשר לשלב בכל אירוע — בר מצווה, בת מצווה, יום הולדת, חתונה</p>
+    <div class="ideas">{ideas.map(x => <div class="reveal"><span>{x.icon}</span><p>{x.text}</p></div>)}</div>
 
-  <!-- ═══ HOW IT WORKS ═══ -->
-  <section style="padding: 5rem 1.5rem; background: white;">
-    <div style="max-width: 1100px; margin: 0 auto;">
-      <div style="text-align: center; margin-bottom: 3.5rem;" class="reveal">
-        <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: #12023C; margin: 0;">
-          איך זה עובד?
-        </h2>
-      </div>
-      <div class="reveal" style="display: flex; align-items: flex-start; justify-content: center; gap: 0;">
-        {[
-          { n: '1', text: 'שולחים תמונות' },
-          { n: '2', text: 'אנחנו מציעים רעיונות' },
-          { n: '3', text: 'יוצרים עם AI' },
-          { n: '4', text: 'משלבים במצגת' },
-          { n: '5', text: 'מצגת מרגשת ובלתי נשכחת' },
-        ].map((step, i, arr) => (
-          <>
-            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; padding: 0 .75rem;">
-              <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #E879F9, #6C22FF); color: white; font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">{step.n}</div>
-              <p style="color: #12023C; font-weight: 700; font-size: .95rem; line-height: 1.45; margin: 0;">{step.text}</p>
-            </div>
-            {i < arr.length - 1 && (
-              <div style="color: rgba(108,34,255,.4); font-size: 1.6rem; margin-top: 14px; flex-shrink: 0;">&#8592;</div>
-            )}
-          </>
-        ))}
-      </div>
-    </div>
-  </section>
+    <h2 class="sec-h reveal">איך זה עובד?</h2>
+    <ol class="flow reveal">{steps.map(s => <li>{s}</li>)}</ol>
 
-  <!-- ═══ WHY AI ═══ -->
-  <section style="padding: 5rem 1.5rem; background: white;">
-    <div style="max-width: 800px; margin: 0 auto; text-align: right;">
-      <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.2rem); color: #12023C; margin: 0 0 1.25rem;" class="reveal">
-        כולם עושים מצגת. לא כולם עושים רגע שעוצר את האולם.
-      </h2>
-      <p style="color: #555; font-size: 1.05rem; line-height: 1.85; margin-bottom: 1rem;">
-        מצגת וידאו טובה מרגשת — זה ידוע. אבל יש הבדל בין "יפה, בכינו קצת" לבין "רגע, מה זה עכשיו?!"
-      </p>
-      <p style="color: #555; font-size: 1.05rem; line-height: 1.85; margin-bottom: 1rem;">
-        סרטון AI הוא אותו רגע. תמונה שפתאום מתחילה לזוז. ילדה שמופיעה בצד הזוהר של Wicked. אבא שמקבל ברכה מכוכב כדורגל אהוב.
-      </p>
-      <p style="color: #555; font-size: 1.05rem; line-height: 1.85;">
-        כי בסוף — מצגות שכולם זוכרים הן לא בהכרח הכי ארוכות או הכי יקרות. הן פשוט מכילות <strong style="color: #6C22FF;">את הרגע הנכון.</strong>
-      </p>
-    </div>
-  </section>
+    <section class="why reveal">
+      <h2>כולם עושים מצגת. <em>לא כולם עושים רגע שעוצר את האולם.</em></h2>
+      <p>מצגת וידאו טובה מרגשת — זה ידוע. אבל יש הבדל בין "יפה, בכינו קצת" לבין "רגע, מה זה עכשיו?!"</p>
+      <p>סרטון AI הוא אותו רגע. תמונה שפתאום מתחילה לזוז. ילדה שמופיעה בצד הזוהר של Wicked. אבא שמקבל ברכה מכוכב כדורגל אהוב.</p>
+      <p>כי בסוף — מצגות שכולם זוכרים הן לא בהכרח הכי ארוכות או הכי יקרות. הן פשוט מכילות <strong>את הרגע הנכון.</strong></p>
+    </section>
 
-  <!-- ═══ FAQ ═══ -->
-  <section style="padding: 5rem 1.5rem; background: #F5F3FF;">
-    <div style="max-width: 800px; margin: 0 auto;">
-      <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.2rem); color: #12023C; margin: 0 0 2.5rem; text-align: center;" class="reveal">
-        שאלות נפוצות
-      </h2>
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <section class="faq">
+      <h2>שאלות נפוצות</h2>
+      {faqs.map(f => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}
+    </section>
+  </main>
 
-        {[
-          { q: 'מה זה בעצם סרטון AI במצגת?', a: 'מצגת וידאו מקצועית מהתמונות שלכם, עם תוספת של רגע אחד (או כמה) שנוצר בעזרת בינה מלאכותית. למשל: תמונה שמתחילה לזוז, סצנה דמיונית, דיבוב בקול מוכר, או סלפי עם כוכב. הרגע הזה הוא מה שכולם מדברים עליו אחרי האירוע.' },
-          { q: 'לאיזה אירועים מתאים סרטון AI?', a: 'לכל אירוע — מצגת בר מצווה עם AI, מצגת בת מצווה עם בינה מלאכותית, יום הולדת, חתונה או פרישה. בכל אירוע יש רגע שיכול להפוך לבלתי נשכח.' },
-          { q: 'כמה זה עולה?', a: 'סרטון AI הוא תוספת על מצגת הוידאו הרגילה. המחיר תלוי בסוג הסרטון. שלחו לנו תיאור — נחזור עם הצעה מדויקת.' },
-          { q: 'צריך לשלוח תמונות מיוחדות?', a: 'לא. תמונה רגילה מהטלפון עובדת מצוין. אנחנו מסבירים בדיוק מה צריך לפי הרגע שתרצו ליצור.' },
-          { q: 'האם זה נראה אמיתי?', a: 'תלוי בסוג. סרטוני תנועה מתמונה נראים מרהיבים. תמונות AI צריכות הנחיה נכונה — אנחנו יודעים מה עובד ומה לא, ורק מציעים מה שיראה טוב באמת.' },
-          { q: 'אפשר להוסיף AI למצגת שכבר הזמנתי?', a: 'בהחלט. אפשר להוסיף סרטון AI בכל שלב — גם אם כבר התחלנו לעבוד יחד.' },
-          { q: 'כמה זמן לוקח?', a: 'סרטון AI מוסיף בדרך כלל 2–4 ימים לזמן ההכנה. לאירועים דחופים — שלחו הודעה ונתאים.' },
-        ].map(({ q, a }) => (
-          <div style="background: white; border-radius: 16px; padding: 1.5rem 1.75rem; text-align: right;" class="reveal">
-            <h3 style="font-weight: 800; color: #12023C; font-size: 1rem; margin: 0 0 .5rem;">{q}</h3>
-            <p style="color: #555; font-size: .9rem; line-height: 1.7; margin: 0;">{a}</p>
-          </div>
-        ))}
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ CTA ═══ -->
-  <section style="padding: 4rem 1.5rem; background: linear-gradient(135deg, #6C22FF, #E879F9); text-align: center;">
-    <div style="max-width: 600px; margin: 0 auto;" class="reveal">
-      <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.4rem); color: white; margin: 0 0 1rem;">
-        רוצים גם כזה?
-      </h2>
-      <p style="color: rgba(255,255,255,.85); font-size: 1rem; margin: 0 0 2rem; line-height: 1.7;">
-        שלחו לנו תמונות ונציע רעיונות לסרטון AI למצגת שלכם
-      </p>
-      <a
-        href="https://wa.me/972526780531"
-        target="_blank"
-        rel="noopener"
-        style="display: inline-flex; align-items: center; gap: .6rem; background: white; color: #6C22FF; font-weight: 800; font-size: 1.05rem; padding: .9rem 2.4rem; border-radius: 50px; text-decoration: none; box-shadow: 0 6px 28px rgba(0,0,0,.2);"
-      >
-        <svg width="20" height="20" fill="#25D366" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        דברו איתנו בוואטסאפ
-      </a>
-    </div>
-  </section>
-
-  <Contact />
-
-</Layout>
+  <script is:inline slot="scripts">
+  (function(){
+    const PAGE=9,grid=document.getElementById('aigrid'),more=document.getElementById('more'),chips=document.getElementById('chips');
+    const cards=[...grid.children];let tag='',shown=PAGE;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+    document.querySelectorAll('main .reveal:not(.aic)').forEach(el=>io.observe(el));
+    // previews load only when near the screen, play only while visible
+    const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'200px'});
+    function show(){let n=0;cards.forEach(c=>{const ok=tag?(c.dataset.tags||'').split(',').includes(tag):!c.dataset.hide;const vis=ok&&n<shown;if(ok)n++;c.hidden=!vis;
+      if(vis){io.observe(c);const v=c.querySelector('video');if(v)vio.observe(v)}});more.hidden=n<=shown}
+    chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;tag=b.dataset.t;shown=PAGE;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
+    more.onclick=()=>{shown+=PAGE;show()};show();
+    const fv=document.getElementById('aiFeat'),snd=document.getElementById('aiSnd');vio.observe(fv);
+    snd.onclick=()=>{fv.muted=!fv.muted;snd.textContent=fv.muted?'🔇 מומלץ להפעיל סאונד':'🔊 סאונד פועל';if(!fv.muted)fv.play().catch(()=>{})};
+  })();
+  </script>
+</NewLayout>
 
 <style is:global>
-  .page-btn {
-    width: 38px; height: 38px;
-    border-radius: 50%;
-    border: 2px solid rgba(108,34,255,.25);
-    background: white;
-    color: #6C22FF;
-    font-weight: 700; font-size: .9rem;
-    cursor: pointer;
-    transition: all .18s ease;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .page-btn:hover { background: #F5F3FF; border-color: #6C22FF; }
-  .page-btn.active { background: #6C22FF; color: white; border-color: #6C22FF; box-shadow: 0 4px 14px rgba(108,34,255,.3); }
-  .page-btn.arrow { font-size: 1.1rem; }
-  .page-btn:disabled { opacity: .3; cursor: default; }
-  .tag-chip {
-    background: white; border: 2px solid #e8e0fc; color: #6C22FF;
-    font-weight: 600; font-size: .82rem; padding: .35rem 1rem;
-    border-radius: 50px; cursor: pointer; transition: all .18s ease;
-    font-family: inherit;
-  }
-  .tag-chip:hover { border-color: #6C22FF; background: #F5F3FF; }
-  .tag-chip.active { background: #6C22FF; color: white; border-color: #6C22FF; box-shadow: 0 4px 14px rgba(108,34,255,.3); }
-  .sound-round-btn {
-    width: 60px; height: 60px; border-radius: 50%;
-    background: linear-gradient(135deg, #7C3AED, #4c1d95);
-    border: 4px solid white;
-    cursor: pointer; z-index: 10;
-    display: flex; align-items: center; justify-content: center;
-    padding: 0;
-    box-shadow: 0 8px 24px rgba(124,58,237,.4);
-    animation: sound-pulse 2.2s ease-out infinite;
-    transition: transform .2s;
-  }
-  .sound-round-btn:hover { transform: scale(1.07); }
-  @keyframes sound-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(124,58,237,.55), 0 8px 24px rgba(124,58,237,.35); }
-    70%  { box-shadow: 0 0 0 14px rgba(124,58,237,0), 0 8px 24px rgba(124,58,237,.35); }
-    100% { box-shadow: 0 0 0 0 rgba(124,58,237,0), 0 8px 24px rgba(124,58,237,.35); }
-  }
-  .sound-btn {
-    position: absolute; bottom: 12px; left: 12px; z-index: 10;
-    background: rgba(220,38,38,.82);
-    border: none; border-radius: 50%; width: 42px; height: 42px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: background .2s, transform .15s;
-    box-shadow: 0 2px 8px rgba(0,0,0,.3);
-  }
-  .sound-btn:hover { transform: scale(1.1); }
-  @media (max-width: 640px) {
-    .ai-compare-grid {
-      grid-template-columns: 1fr !important;
-    }
-    .ai-compare-grid img,
-    .ai-compare-grid video {
-      height: 240px !important;
-    }
-  }
+body.aipage{--card:#18122E;--acc:#9B7BFF}
+main .hero h1{font-size:clamp(34px,4.8vw,62px);max-width:1000px;margin:0 auto}
+.aifeat{position:relative;max-width:1000px;margin:0 auto 80px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #9B7BFF66,0 0 60px #9b7bff44,0 30px 80px #000a;background:#1a1920}
+.aifeat video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.aifeat .snd{position:absolute;bottom:16px;inset-inline-start:16px;padding:10px 16px;border-radius:999px;background:#0B0A0Ecc;backdrop-filter:blur(8px);font-weight:700;font-size:14px}
+.aifeat .story{position:absolute;bottom:16px;inset-inline-end:16px;padding:10px 16px;border-radius:999px;background:#F6F4F2;color:#09090C;font-weight:800;font-size:14px}
+main .achips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 30px}
+main .achips button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2e;color:#d9d7dd;font-size:14px;transition:background .25s,color .25s}
+main .achips button.on{background:#F6F4F2;color:#09090C;border-color:#F6F4F2}
+.aigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.aic{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#ffffff06;transition:transform .35s,border-color .35s}
+.aic[hidden]{display:none}
+.aic:hover{transform:translateY(-4px);border-color:#9b7bff88}
+.aic .tile{position:relative;display:block;aspect-ratio:16/10;background:#1a1920;overflow:hidden}
+.aic .tile img,.aic .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
+.aic .tx{display:flex;flex-direction:column;gap:6px;padding:16px 18px 20px}
+.aic small{font-size:12px;font-weight:800;letter-spacing:.06em;color:#9B7BFF}
+.aic b{font-size:18px;font-weight:800;line-height:1.35}
+.aic i{font-style:normal;color:#c9c9d2;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#more{display:block;margin:30px auto 90px;padding:13px 28px;font-size:15px}
+main .sec-h{font-size:clamp(26px,3vw,38px);font-weight:900;text-align:center;margin:0 0 26px}
+main .sub{text-align:center;color:#c9c9d2;margin:-14px 0 24px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:90px}
+.kinds>div{padding:26px;border-radius:22px;border:1px solid var(--line);background:#ffffff06}
+.kinds .ic{font-size:30px}.kinds b{display:block;font-size:21px;font-weight:800;margin:8px 0}
+.kinds ul{list-style:none;color:#c9c9d2;line-height:1.9}.kinds li::before{content:"✓";color:#9B7BFF;margin-inline-end:8px;font-weight:800}
+.ideas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:90px}
+.ideas>div{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;border:1px solid #9b7bff33;background:linear-gradient(90deg,#9b7bff12,#ffffff05)}
+.ideas span{font-size:26px}.ideas p{font-weight:700;font-size:15px;line-height:1.4}
+.flow{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 90px;counter-reset:f}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:#ffffff06;font-weight:700}
+.flow li::before{content:counter(f);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#9B7BFF;color:#09090C;font-weight:900;font-size:14px}
+.why{max-width:800px;margin:0 auto 90px;text-align:center}
+.why h2{font-size:clamp(26px,3.2vw,40px);font-weight:900;line-height:1.2;margin-bottom:18px}
+.why h2 em{font-style:normal;background:linear-gradient(90deg,#22C7C3,#9B7BFF,#E8008A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.why p{color:#c9c9d2;font-size:18px;line-height:1.8;margin-top:10px}.why strong{color:#F6F4F2}
+main .faq details p a{color:#9B7BFF;font-weight:700}
+@media (max-width:900px){.aigrid,.kinds{grid-template-columns:1fr}.ideas{grid-template-columns:1fr 1fr}.aifeat{margin-inline:-5vw;border-radius:0}.aifeat .snd,.aifeat .story{font-size:12.5px;padding:8px 12px}}
 </style>
-
-<script is:inline>
-  // כל הסרטונים בעמוד נטענים רק כשמתקרבים אליהם בגלילה
-  (function () {
-    function reveal(v) {
-      var s = v.querySelector('source[data-src]');
-      if (s) { s.src = s.dataset.src; }
-      else if (v.dataset.src) { v.src = v.dataset.src; }
-      else { return; }
-      v.load();
-      var pr = v.play();
-      if (pr && pr.catch) pr.catch(function () {});
-    }
-    var vids = document.querySelectorAll('#ai-section-video, video[data-src]');
-    if (!('IntersectionObserver' in window)) {          // דפדפן ישן — טוען הכל כמו קודם
-      vids.forEach(reveal); return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        reveal(e.target);
-      });
-    }, { rootMargin: '300px' });                         // מתחיל להוריד קצת לפני שרואים
-    vids.forEach(function (v) { io.observe(v); });
-  })();
-
-  // AI section video sound toggle
-  const aiVideo    = document.getElementById('ai-section-video');
-  const aiBtn      = document.getElementById('ai-section-sound-btn');
-  const aiMuted    = document.getElementById('ai-section-icon-muted');
-  const aiOn       = document.getElementById('ai-section-icon-on');
-  const aiLabel    = document.getElementById('ai-section-sound-label');
-  aiBtn?.addEventListener('click', () => {
-    if (!aiVideo) return;
-    aiVideo.muted = !aiVideo.muted;
-    aiMuted.style.display = aiVideo.muted ? '' : 'none';
-    aiOn.style.display    = aiVideo.muted ? 'none' : '';
-    aiLabel.textContent   = aiVideo.muted ? 'מומלץ להפעיל סאונד' : 'השתקה';
-  });
-
-  // Hero video sound toggle
-  var SVG_MUTED_HERO = '<svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.9 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
-  var SVG_SOUND_HERO  = '<svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-  function toggleHeroSound() {
-    var video = document.getElementById('hero-video');
-    var btn   = document.getElementById('hero-sound-btn');
-    if (!video || !btn) return;
-    video.muted = !video.muted;
-    btn.innerHTML = video.muted ? SVG_MUTED_HERO : SVG_SOUND_HERO;
-    btn.style.background = video.muted ? 'rgba(0,0,0,.45)' : 'rgba(34,197,94,.75)';
-  }
-
-
-  // Sound toggle
-  var SVG_MUTED = '<svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.9 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
-  var SVG_SOUND = '<svg viewBox="0 0 24 24" fill="white" width="20" height="20"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-  function toggleSound(btn) {
-    var video = btn.previousElementSibling;
-    if (!video) return;
-    video.muted = !video.muted;
-    btn.innerHTML = video.muted ? SVG_MUTED : SVG_SOUND;
-    btn.style.background = video.muted ? 'rgba(220,38,38,.82)' : 'rgba(34,197,94,.85)';
-    btn.title = video.muted ? 'הפעל צליל' : 'השתק';
-  }
-
-  // Filter + Pagination
-  (function() {
-    const PAGE_SIZE = 3;
-    const allItems = Array.from(document.querySelectorAll('.showcase-item'));
-    let activeTag = null;
-
-    // Wire up tag chip clicks
-    document.querySelectorAll('#ai-tag-filter .tag-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#ai-tag-filter .tag-chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeTag = btn.dataset.tag || null;
-        goToPage(1);
-      });
-    });
-
-    function getFiltered() {
-      if (!activeTag) return allItems.filter(item => item.dataset.defaultHidden !== 'true');
-      return allItems.filter(item => (item.dataset.tags || '').split(',').map(t => t.trim()).includes(activeTag));
-    }
-
-    function getPagesToShow(current, total) {
-      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-      const pages = [];
-      pages.push(total);
-      if (current < total - 2) pages.push('...');
-      for (let i = Math.min(total - 1, current + 1); i >= Math.max(2, current - 1); i--) pages.push(i);
-      if (current > 3) pages.push('...');
-      pages.push(1);
-      return pages;
-    }
-
-    function goToPage(page) {
-      const filtered = getFiltered();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-      allItems.forEach(item => item.style.display = 'none');
-      filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach(item => item.style.display = 'block');
-      const info = document.getElementById('ai-page-info');
-      if (info) info.textContent = page < totalPages ? 'עוד סרטוני AI בעמודים הבאים ↓' : filtered.length + ' דוגמאות';
-      buildPagination(page, totalPages);
-      const showVideo = page === 1 && !activeTag;
-      const videoSection = document.getElementById('ai-video-section');
-      const videoSpacer = document.getElementById('ai-video-spacer');
-      const videoCta = document.getElementById('ai-video-cta');
-      if (videoSection) videoSection.style.display = showVideo ? '' : 'none';
-      if (videoSpacer) videoSpacer.style.display = showVideo ? '' : 'none';
-      if (videoCta) videoCta.style.display = showVideo ? '' : 'none';
-      if (page > 1) { const s = document.getElementById('showcases-section'); if (s) window.scrollTo({ top: s.offsetTop - 90, behavior: 'smooth' }); }
-    }
-
-    function buildPagination(page, totalPages) {
-      const container = document.getElementById('ai-pagination');
-      if (!container) return;
-      container.innerHTML = '';
-      if (totalPages <= 1) return;
-      const prev = document.createElement('button');
-      prev.className = 'page-btn arrow'; prev.textContent = '›'; prev.disabled = page === 1;
-      prev.addEventListener('click', () => goToPage(page - 1));
-      container.appendChild(prev);
-      getPagesToShow(page, totalPages).forEach(p => {
-        if (p === '...') {
-          const d = document.createElement('span');
-          d.textContent = '…'; d.style.cssText = 'color:#A78BFA;font-weight:700;padding:0 .2rem;display:flex;align-items:center;';
-          container.appendChild(d);
-        } else {
-          const btn = document.createElement('button');
-          btn.className = 'page-btn' + (p === page ? ' active' : ''); btn.textContent = String(p);
-          btn.addEventListener('click', () => goToPage(p));
-          container.appendChild(btn);
-        }
-      });
-      const next = document.createElement('button');
-      next.className = 'page-btn arrow'; next.textContent = '‹'; next.disabled = page === totalPages;
-      next.addEventListener('click', () => goToPage(page + 1));
-      container.appendChild(next);
-    }
-
-    goToPage(1);
-  })();
-</script>
