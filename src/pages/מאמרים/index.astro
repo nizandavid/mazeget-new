@@ -1,6 +1,5 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
+import NewLayout from '../../layouts/NewLayout.astro';
 import postsData from '../../data/posts.json';
 
 const PAGE_SIZE = 12;
@@ -49,259 +48,76 @@ for (const p of postsData as any[]) {
 }
 const usedCatIds = new Set(posts.flatMap(p => p.categories.map(Number)));
 const categories = Object.entries(catMap).filter(([id]) => usedCatIds.has(Number(id)));
+
+// new design: chips by category name (the two small AI categories merged), colour per category
+const CATN = (c: string) => /ai|בינה/i.test(c) ? 'בינה מלאכותית' : c;
+const COL: Record<string, string> = { 'בר ובת מצווה': '#22C7C3', 'יום הולדת': '#FF7A59', 'חתונה': '#F07AA6', 'השראה ורעיונות': '#E3B65A', 'בינה מלאכותית': '#9B7BFF' };
+const sorted = [...posts].sort((a, b) => +new Date(b.date) - +new Date(a.date)).map(p => ({ ...p, cat: CATN(catMap[Number(p.categories[0])] ?? '') }));
+const chipCounts = new Map<string, number>();
+for (const p of sorted) if (p.cat) chipCounts.set(p.cat, (chipCounts.get(p.cat) ?? 0) + 1);
+const chips = [...chipCounts.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
-<Layout
+<NewLayout
+  cur="articles"
   title="מדריכים וטיפים על מצגות וידאו לאירועים בישראל"
   description="מאמרים וטיפים על מצגות וידאו לאירועים — כל מה שצריך לדעת על הזמנת מצגת מקצועית לבר מצווה, בת מצווה, ימי הולדת וחתונות."
-  noAutoOpen={true}
   pageUrl="https://mazeget.com/מאמרים"
 >
-  <Header />
-
-  <!-- Hero -->
-  <section class="py-10 px-6 text-center" style="background: linear-gradient(135deg, #12023C 0%, #6C22FF 100%);">
-    <p class="text-[#E879F9] text-sm font-semibold uppercase tracking-widest mb-2">הבלוג שלנו</p>
-    <h1 class="text-4xl md:text-5xl text-white font-black mb-3 leading-tight" style="font-family: 'Secular One', sans-serif;">מאמרים וטיפים</h1>
-    <p class="text-white/75 text-base max-w-md mx-auto">כל מה שצריך לדעת על מצגות וידאו לאירועים</p>
-  </section>
-
-  <!-- Intro text for SEO -->
-  <section class="py-10 px-6 bg-white">
-    <div class="max-w-3xl mx-auto text-right">
-      <p class="text-gray-600 text-lg leading-relaxed mb-4">
-        מצגת וידאו טובה מתחילה הרבה לפני שמפעילים את הוידאו — היא מתחילה בהחלטות נכונות: אילו תמונות לבחור, איך לספר את הסיפור, מה לשלב מ-AI ומה להשאיר רגוע. כאן תמצאו מאמרים וטיפים מהניסיון הישיר שלנו עם מאות מצגות לבר מצווה, בת מצווה, ימי הולדת וחתונות.
-      </p>
-      <p class="text-gray-500 text-base leading-relaxed">
-        הטיפים כאן מבוססים על מה שאנחנו רואים כל יום — מה עובד, מה מרגש, ומה גורם לאולם לעצור נשימה. קריאה מהנה.
-      </p>
-    </div>
-  </section>
-
-  <!-- Category Filter -->
-  {categories.length > 0 && (
-    <section id="cat-filter" class="py-5 px-6 bg-white border-b border-gray-100 sticky top-0 z-10">
-      <div class="max-w-5xl mx-auto flex flex-wrap justify-center gap-2" id="cat-buttons">
-        <button data-cat="all" class="px-4 py-1.5 rounded-full border font-semibold text-sm transition-all cat-btn-active">הכל</button>
-        <button data-cat="new" class="px-4 py-1.5 rounded-full border font-semibold text-sm transition-all cat-btn-inactive">✨ חדש</button>
-        {categories.map(([id, name]) => (
-          <button data-cat={id} class="px-4 py-1.5 rounded-full border font-semibold text-sm transition-all cat-btn-inactive">{name}</button>
-        ))}
-      </div>
+  <main>
+    <section class="hero">
+      <div class="kick">מאמרים</div>
+      <h1>רעיונות, טיפים<br /><em>והשראה.</em></h1>
+      <p>כל מה שכדאי לדעת לפני שמזמינים מצגת לאירוע.</p>
     </section>
-  )}
-
-  <!-- Posts Grid — rendered at build time so every article is a real link -->
-  <section class="py-12 px-6 bg-[#F8F7FF] min-h-[40vh]">
-    <div class="max-w-5xl mx-auto">
-      {posts.length === 0 ? (
-        <div class="text-center py-16 text-gray-400 text-sm">אין מאמרים להצגה כרגע</div>
-      ) : (
-        <>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="posts-grid">
-            {posts.map((post, i) => (
-              <article
-                class="post-card"
-                data-categories={post.categories.join(',')}
-                data-new={newestIds.has(post.id) ? '1' : '0'}
-                style={i >= PAGE_SIZE ? 'display:none' : undefined}
-              >
-                <a href={`/מאמרים/${post.slug}`} class="block text-right h-full">
-                  {post.image && (
-                    <img src={post.image} alt={post.title} loading="lazy"
-                      style="width:100%;height:180px;object-fit:cover;border-radius:12px 12px 0 0;" />
-                  )}
-                  <div class="p-6">
-                    <p class="text-xs text-[#6C22FF]/50 font-medium mb-3 tracking-wide">{post.dateLabel}</p>
-                    <h2 class="font-black text-[#12023C] text-lg mb-3 leading-snug" style="font-family: 'Secular One', sans-serif;">{post.title}</h2>
-                    <p class="text-gray-400 text-sm leading-relaxed line-clamp-3 mb-5">{post.excerpt}...</p>
-                    <span class="inline-flex items-center gap-1 text-[#6C22FF] font-semibold text-sm card-arrow">
-                      קרא עוד
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </span>
-                  </div>
-                </a>
-              </article>
-            ))}
-          </div>
-
-          <!-- Pagination -->
-          <div id="pagination-wrap" class="mt-10" style="display:none;">
-            <div class="flex flex-wrap items-center justify-center gap-2" id="pagination-buttons"></div>
-            <p class="text-center text-sm text-gray-400 mt-3" id="pagination-info"></p>
-          </div>
-        </>
-      )}
+    <div class="achips" id="chips">
+      <button class="on" data-c="">הכל <small>{sorted.length}</small></button>
+      {chips.map(([c, n]) => <button data-c={c}>{c} <small>{n}</small></button>)}
     </div>
-  </section>
-
-</Layout>
+    <!-- every article is a real link in the HTML (for Google); the button only reveals more of them -->
+    <div class="agrid" id="grid">
+      {sorted.map(p => (
+        <a class="ac reveal" href={`/מאמרים/${p.slug}`} data-c={p.cat} style={`--c:${COL[p.cat] ?? '#22C7C3'}`}>
+          <span class="tile">{p.image && <img loading="lazy" src={p.image} alt="" />}</span>
+          <span class="tx"><small>{p.cat}</small><b>{p.title}</b><i>{p.excerpt}…</i><em>{p.dateLabel}</em></span>
+        </a>
+      ))}
+    </div>
+    <button class="pill" id="more">עוד מאמרים</button>
+    <div class="seo">מצגת וידאו טובה מתחילה הרבה לפני שמפעילים את הוידאו — היא מתחילה בהחלטות נכונות: אילו תמונות לבחור, איך לספר את הסיפור, מה לשלב מ-AI ומה להשאיר רגוע. כאן תמצאו מאמרים וטיפים מהניסיון הישיר שלנו עם מאות מצגות לבר ובת מצווה, ימי הולדת וחתונות.</div>
+  </main>
+  <script is:inline slot="scripts">
+  (function(){
+    const PAGE=12,grid=document.getElementById('grid'),more=document.getElementById('more'),chips=document.getElementById('chips');
+    const cards=[...grid.children];let cat='',shown=PAGE;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+    function show(){let n=0;cards.forEach(c=>{const ok=!cat||c.dataset.c===cat;const vis=ok&&n<shown;if(ok)n++;c.hidden=!vis;if(vis){c.style.transitionDelay=((n-1)%3)*80+'ms';io.observe(c)}});
+      more.hidden=n<=shown}
+    chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;shown=PAGE;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
+    more.onclick=()=>{shown+=PAGE;show()};
+    show();
+  })();
+  </script>
+</NewLayout>
 
 <style is:global>
-  .post-card {
-    background: white;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid rgba(108, 34, 255, 0.08);
-    box-shadow: 0 2px 12px rgba(18, 2, 60, 0.06);
-    transition: transform 0.22s ease, box-shadow 0.22s ease;
-  }
-  .post-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 36px rgba(108, 34, 255, 0.15);
-  }
-  .post-card .card-arrow {
-    transition: transform 0.2s ease;
-  }
-  .post-card:hover .card-arrow {
-    transform: translateX(-4px);
-  }
-  .cat-btn-active {
-    background: #6C22FF !important;
-    color: white !important;
-    border-color: #6C22FF !important;
-    box-shadow: 0 4px 14px rgba(108, 34, 255, 0.3);
-  }
-  .cat-btn-inactive {
-    background: white;
-    color: #6C22FF;
-    border-color: rgba(108, 34, 255, 0.3);
-  }
-  .cat-btn-inactive:hover {
-    background: #F5F3FF;
-    border-color: #6C22FF;
-  }
-  .page-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 2px solid rgba(108, 34, 255, 0.25);
-    background: white;
-    color: #6C22FF;
-    font-weight: 700;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .page-btn:hover {
-    background: #F5F3FF;
-    border-color: #6C22FF;
-  }
-  .page-btn.active {
-    background: #6C22FF;
-    color: white;
-    border-color: #6C22FF;
-    box-shadow: 0 4px 14px rgba(108, 34, 255, 0.3);
-  }
-  .page-btn.arrow {
-    font-size: 1.1rem;
-  }
-  .page-btn:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ac{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#ffffff06;transition:transform .35s,border-color .35s}
+.ac:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.ac .tile{position:relative;display:block;aspect-ratio:16/9;background:#1a1920;overflow:hidden}
+.ac .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s,transform .8s}
+.ac:hover .tile img{filter:none;transform:scale(1.04)}
+.ac .tx{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;flex:1}
+.ac small{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--c)}
+.ac b{font-size:18px;font-weight:800;line-height:1.35}
+.ac i{font-style:normal;color:#c9c9d2;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ac em{font-style:normal;color:var(--mute);font-size:12.5px;margin-top:auto;padding-top:6px}
+@media (max-width:900px){.agrid{grid-template-columns:1fr 1fr;gap:14px}}
+@media (max-width:560px){.agrid{grid-template-columns:1fr}}
+.achips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-30px 0 34px}
+.achips button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2e;color:#d9d7dd;font-size:14px;transition:background .25s,color .25s,border-color .25s}
+.achips button.on{background:var(--fg);color:#09090C;border-color:var(--fg)}
+.achips button small{opacity:.6;margin-inline-start:4px}
+#more{display:block;margin:34px auto 0;padding:13px 28px;font-size:15px}
+.ac[hidden]{display:none}
 </style>
-
-<script>
-  // Cards are already in the HTML. This only shows/hides them —
-  // every article link stays in the page for crawlers either way.
-  const PAGE_SIZE = 12;
-
-  const grid = document.getElementById('posts-grid');
-  if (grid) {
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.post-card'));
-    const paginationWrap = document.getElementById('pagination-wrap')!;
-    const paginationButtons = document.getElementById('pagination-buttons')!;
-    const paginationInfo = document.getElementById('pagination-info')!;
-
-    let currentPage = 1;
-    let activeCat: string = 'all';
-
-    function getFiltered() {
-      if (activeCat === 'new') return cards.filter(c => c.dataset.new === '1');
-      if (activeCat === 'all') return cards;
-      return cards.filter(c => (c.dataset.categories ?? '').split(',').includes(activeCat));
-    }
-
-    function getPagesToShow(current: number, total: number): (number | string)[] {
-      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-      const pages: (number | string)[] = [1];
-      if (current > 3) pages.push('...');
-      for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) pages.push(i);
-      if (current < total - 2) pages.push('...');
-      pages.push(total);
-      return pages;
-    }
-
-    function goToPage(page: number) {
-      currentPage = page;
-      updateGrid();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateGrid() {
-      const filtered = getFiltered();
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const visible = new Set(filtered.slice(start, start + PAGE_SIZE));
-
-      cards.forEach(c => { c.style.display = visible.has(c) ? '' : 'none'; });
-
-      const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-      if (totalPages <= 1) {
-        paginationWrap.style.display = 'none';
-        return;
-      }
-
-      paginationWrap.style.display = '';
-      paginationInfo.textContent = `עמוד ${currentPage} מתוך ${totalPages}`;
-      paginationButtons.innerHTML = '';
-
-      // RTL: right arrow = previous
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'page-btn arrow';
-      prevBtn.textContent = '›';
-      prevBtn.disabled = currentPage === 1;
-      prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
-      paginationButtons.appendChild(prevBtn);
-
-      getPagesToShow(currentPage, totalPages).forEach(p => {
-        if (p === '...') {
-          const dots = document.createElement('span');
-          dots.textContent = '…';
-          dots.className = 'text-gray-400 px-1';
-          paginationButtons.appendChild(dots);
-        } else {
-          const btn = document.createElement('button');
-          btn.className = `page-btn${p === currentPage ? ' active' : ''}`;
-          btn.textContent = String(p);
-          btn.addEventListener('click', () => goToPage(Number(p)));
-          paginationButtons.appendChild(btn);
-        }
-      });
-
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'page-btn arrow';
-      nextBtn.textContent = '‹';
-      nextBtn.disabled = currentPage === totalPages;
-      nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
-      paginationButtons.appendChild(nextBtn);
-    }
-
-    document.querySelectorAll<HTMLElement>('#cat-buttons button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#cat-buttons button').forEach(b => {
-          b.className = 'px-4 py-1.5 rounded-full border font-semibold text-sm transition-all cat-btn-inactive';
-        });
-        btn.className = 'px-4 py-1.5 rounded-full border font-semibold text-sm transition-all cat-btn-active';
-        activeCat = btn.dataset.cat ?? 'all';
-        currentPage = 1;
-        updateGrid();
-      });
-    });
-
-    updateGrid();
-  }
-</script>
