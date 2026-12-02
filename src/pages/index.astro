@@ -1,709 +1,700 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Contact from '../components/Contact.astro';
-import { getHomepageVideos, getVideoPages } from '../lib/sheets';
+import NewLayout from '../layouts/NewLayout.astro';
+import { getCatVideos, getVideoPagesCached } from '../lib/navdata';
+import { getHomepageVideos } from '../lib/sheets';
+import { categories } from '../data/categories';
+import { showcases } from '../data/ai-showcases';
 
-const [barMitzvaVideos, batMitzvaVideos, birthdayVideos, extrasVideos] = await Promise.all([
-  getHomepageVideos('bar_mitzva'),
-  getHomepageVideos('bat_mitzva'),
-  getHomepageVideos('birthday'),
-  getHomepageVideos('other'),
-]);
+// ── home page of the new design (2026-12-03): spiral on top, a band per category below, all from the sheet at build time ──
+const SHEET: Record<string, string> = { bar: 'bar_mitzva', bat: 'bat_mitzva', birthday: 'birthday', wedding: 'wedding', trip: 'trip', other: 'other' };
+const LABEL: Record<string, string> = { bar: 'בר מצווה', bat: 'בת מצווה', birthday: 'יום הולדת', wedding: 'חתונה', trip: 'טיולים', other: 'עוד מצגות' };
+const H1: Record<string, string> = { bar: 'מצגות בר מצווה', bat: 'מצגות בת מצווה', birthday: 'מצגות ימי הולדת', wedding: 'מצגות חתונות', trip: 'מצגות טיולים', ai: 'סרטוני AI', other: 'מצגות שוות לכל אירוע' };
+const pages = await getVideoPagesCached();
+const pageBy = new Map(pages.map(p => [p.vimeo_id, p]));
+const item = (v: any, k: string) => { const p = pageBy.get(v.vimeo_id);
+  return { t: p?.title || v.title, d: v.description || p?.description || '', img: v.thumbnail, vimeo: v.vimeo_id, c: LABEL[k], href: p ? `/matzget/${p.slug}` : '' }; };
+const aiItem = (s: any) => ({ t: s.title, d: s.description.replace(/<[^>]+>/g, ''), img: s.thumbnailIsVideo ? '' : s.thumbnail, prev: s.thumbnailIsVideo ? s.thumbnail : '', vid: s.thumbnailIsVideo ? s.thumbnail : '', c: 'סרטון AI', href: `/שדרוגי-ai/${s.slug}` });
 
-const slugMap = new Map<string, string>();
-try {
-  const pages = await getVideoPages();
-  for (const p of pages) slugMap.set(p.vimeo_id, p.slug);
-} catch {}
+const HCATS: Record<string, any> = {}, MAIN: Record<string, string[]> = {}, PAGES: Record<string, any> = {};
+for (const k of Object.keys(SHEET)) {
+  const vids = await getCatVideos(SHEET[k]);
+  const info = categories.find(c => c.key === SHEET[k]);
+  HCATS[k] = { label: LABEL[k], h1: H1[k], sub: info?.description ?? '', items: vids.map(v => item(v, k)) };
+  MAIN[k] = vids.filter(v => v.status === 'ראשי').map(v => v.vimeo_id);
+}
+const aiShown = showcases.filter(s => !s.hideFromGrid);
+HCATS.ai = { label: 'סרטוני AI', h1: H1.ai, sub: 'תמונה ישנה שקמה לחיים, פתיחים קולנועיים וסרטים בתסריט אישי', items: aiShown.map(aiItem) };
+MAIN.ai = aiShown.filter(s => s.featured).map(s => s.slug);
+for (const k of Object.keys(SHEET)) for (const it of HCATS[k].items.slice(0, 12)) if (pageBy.get(it.vimeo)?.title) PAGES[it.vimeo] = { title: pageBy.get(it.vimeo)!.title };
+
+// spiral: the homepage ("ראשי") presentations of bar / bat / birthday / other, with three AI pieces woven in
+const mains = async (k: string) => (await getHomepageVideos(SHEET[k]).catch(() => [])).map(v => item(v, k));
+const ai = (slug: string) => { const s = showcases.find(x => x.slug === slug); return s ? [aiItem(s)] : []; };
+const bar = await mains('bar'), bat = await mains('bat'), bday = await mains('birthday'), oth = await mains('other');
+const DATA = [...bar.slice(0, 2), ...ai('old-wedding-couple'), ...bar.slice(2, 6), ...ai('girl-with-bow'), ...bar.slice(6),
+  ...bat.slice(0, 3), ...ai('tallit'), ...bat.slice(3), ...bday, ...oth].filter(x => x.img || x.vid);
+const homeData = `const DATA=${JSON.stringify(DATA)};const HCATS=${JSON.stringify(HCATS)};const MAIN=${JSON.stringify(MAIN)};const PAGES=${JSON.stringify(PAGES)};window.MZ_BOT_UP=true;`;
 ---
 
-<Layout title="מצגת בר מצווה ובת מצווה — החל מ-₪360 | Mazeget" description="מצגת וידאו לבר מצווה ובת מצווה, ליום הולדת ולחתונה. צפו בדוגמאות אמיתיות, כולל פתיח AI אישי. החל מ-₪360, ליווי אישי מאז 2010. קבלו הצעת מחיר בוואטסאפ.">
-  <Header />
+<NewLayout cur="home" noHeader bodyClass="homepage"
+  title="מצגת בר מצווה ובת מצווה — החל מ-₪360 | Mazeget"
+  description="מצגת וידאו לבר מצווה ובת מצווה, ליום הולדת ולחתונה. צפו בדוגמאות אמיתיות, כולל פתיח AI אישי. החל מ-₪360, ליווי אישי מאז 2010. קבלו הצעת מחיר בוואטסאפ.">
 
-  <!-- HERO -->
-  <section style="padding: 2.5rem 6% 2rem; text-align:center; position:relative; background:linear-gradient(145deg,#1e0a4a 0%,#4c1d95 55%,#7c3aed 100%); overflow:hidden;">
-    <div class="section-orb" style="width:600px;height:600px;background:#6d28d9;top:-200px;right:-150px;animation-delay:0s;opacity:0.3;"></div>
-    <div class="section-orb" style="width:400px;height:400px;background:#EC4899;bottom:-100px;left:-100px;animation-delay:-8s;opacity:0.2;"></div>
 
-    <div style="max-width:860px; margin:0 auto; position:relative; z-index:1;">
-
-      <!-- Eyebrow -->
-      <div style="display:inline-flex; align-items:center; gap:.6rem; background:rgba(255,255,255,.15); border-radius:50px; padding:.4rem 1.1rem; font-size:.78rem; font-weight:700; color:white; margin-bottom:1.8rem; letter-spacing:.5px;" class="reveal">
-        <div style="width:7px; height:7px; border-radius:50%; background:white; animation:blink 2s ease infinite;"></div>
-        מצגות וידאו לאירועים משפחתיים
-      </div>
-
-      <!-- Title -->
-      <h1 style="font-size:clamp(2.8rem,5.5vw,4.6rem); font-weight:900; line-height:1.12; margin-bottom:1.4rem; color:white; letter-spacing:-.5px;" class="reveal">
-        כל אירוע הוא סיפור.<br>
-        <em class="shimmer-text hero-shimmer" style="font-style:normal;">אנחנו הופכים אותו למצגת וידאו שמרגשת את כולם.</em>
-      </h1>
-
-      <!-- Subtitle -->
-      <p style="font-size:1.1rem; color:rgba(255,255,255,.78); line-height:1.9; margin-bottom:1.6rem; max-width:560px; margin-inline:auto; margin-top:0;" class="reveal">
-        מצגות וידאו מקצועיות עם עריכה מדויקת, מוזיקה מרגשת וטכנולוגיית AI יצירתית.
-      </p>
-
-      <!-- CTA -->
-      <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;" class="reveal">
-        <a href="#contact" class="hero-cta-primary">קבלו הצעת מחיר</a>
-        <a href="#gallery" class="hero-cta-secondary">▷ צפו בדוגמאות</a>
-      </div>
-      <p style="margin-top:1rem; color:rgba(255,255,255,.6); font-size:.85rem;" class="reveal">
-        מצגת קצרה עולה <strong style="color:white;">360₪ בלבד!</strong>
-      </p>
-    </div>
-  </section>
-
-  <!-- VIDEO — מצד לצד, ללא שוליים -->
-  <div style="position:relative; line-height:0; background:#F5F3FF; display:flex; justify-content:center;">
-    <video id="hero-video" autoplay muted loop playsinline style="width:75%; display:block; object-fit:contain;">
-      <source src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20videos/Adam%20race%20final-hero.mp4" type="video/mp4" />
-    </video>
-    <!-- כפתור סאונד -->
-    <div style="position:absolute; bottom:-28px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; z-index:10;">
-      <button id="hero-sound-btn" class="sound-round-btn">
-        <svg id="hero-sound-icon-muted" width="26" height="26" viewBox="0 0 24 24" fill="white">
-          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-        </svg>
-        <svg id="hero-sound-icon-on" width="26" height="26" viewBox="0 0 24 24" fill="white" style="display:none;">
-          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM19 12c0-2.95-1.68-5.5-4.15-6.78v2.22c1.55 1.1 2.58 2.88 2.58 4.56s-1.03 3.46-2.58 4.56v2.22C17.32 17.5 19 14.95 19 12z"/>
-        </svg>
-      </button>
-      <span id="hero-sound-label" style="font-size:.72rem; font-weight:700; color:#4c1d95; white-space:nowrap; background:white; box-shadow:0 2px 8px rgba(0,0,0,.1); padding:.2rem .75rem; border-radius:50px;">מומלץ להפעיל סאונד</span>
-    </div>
+<!-- entry screen: the homepage already says "מומלץ להפעיל סאונד" -->
+<div id="gate">
+  
+    <div>
+    <svg class="logo lg-gate" viewBox="0 0 199.18 131.11" role="img" aria-label="מצגת"><path class="lp lp0" fill="var(--fg)" d="M73.5,43.94c-1.87,5.67-4.84,10.6-8.9,14.79l-1.89-27.26c-.23-3.51-.57-5.85-1.01-7.01-.67-1.77-1.91-2.66-3.73-2.66h-13.41c1.84,6.67,3.01,13.33,3.51,19.96-1.17,4.64-2.74,9.2-4.72,13.68h-19.48l5.65-14.26h8.55c-.82-6.19-2.41-12.65-4.78-19.38h-7.63c1.99-6.99,5.73-14.13,11.22-21.41.73,2.39,1.64,4.77,2.72,7.15h24.12c3.39,0,5.72,1.52,7,4.54.7,1.68,1.17,4.51,1.4,8.51l1.36,23.35Z"/><path class="lp lp1" fill="var(--mag)" d="M104.88,43.65c-.97,4.45-2.54,9.04-4.71,13.78l-4.73-19.13c-1.46,4.14-3.23,8.22-5.3,12.24-3.65,3.82-7.75,6.31-12.31,7.47l3.07-15.57c4.88-1.19,9.07-4.87,12.58-11.03-.61-2.45-1.55-5.39-2.81-8.81-3.21-3.26-6.93-6.1-11.13-8.52l7.28-14.08c4.17,3.32,6.81,5.53,7.91,6.62,3,2.97,4.78,5.8,5.33,8.51.44,2.1,1.21,6.4,2.32,12.91l2.5,15.61Z"/><path class="lp lp2" fill="var(--mag)" d="M121.31,73.88l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM128.49,83.58l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM135.87,74.07l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41Z"/><path class="lp lp3" fill="var(--teal)" d="M82.84,73.88l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM90.02,83.58l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM97.4,74.07l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41Z"/><path class="lp lp4" fill="var(--teal)" d="M147.63,13.2c0,5.7-2.75,11.79-8.24,18.27,3.77,4.16,6.34,7.77,7.72,10.83-1.46,4.87-3.23,9.25-5.31,13.15h-32.49l6.1-14.26h21.03c-2.55-2.51-5.28-4.93-8.21-7.25-3.89-3.06-6.57-5.24-8.04-6.53-5.3-4.61-8.75-8.83-10.36-12.67,2.61-4.99,5.84-9.57,9.7-13.73.26,4.67,2.27,9.46,6.02,14.36,3.31,4,6.62,7.98,9.92,11.94,1.32-1.45,1.98-3.29,1.98-5.51,0-2.74-1.17-5.16-3.51-7.25l8.66-13.87c3.35,4.45,5.02,8.62,5.02,12.52Z"/><path class="lp lp5" fill="var(--fg)" d="M184.91,67.87h-6.36l.35,10.01h-5.35l.26-10.01h-6.44l1-5.99h17.54l-1,5.99Z"/><path class="lp lp6" fill="var(--fg)" d="M199.18,34.27c0,7.86-1.7,14.92-5.09,21.17h-26.7l5.92-14.26h16.75c0-5.2-.77-9.77-2.32-13.71-1.93-4.94-4.73-7.41-8.4-7.41-2.71,0-5.08,1.52-7.09,4.55-1.2,1.81-2.51,4.74-3.94,8.78-1.43,4.05-2.68,8.37-3.76,12.95-3.3,4.9-7.31,9-12.01,12.29l5.65-20.04c1.02-3.61,1.53-6.42,1.53-8.42,0-4.16-2.46-8.6-7.37-13.3l10.67-15.71c4.55,8.31,6.79,15.21,6.73,20.69,1.93-5.11,3.54-8.64,4.82-10.6,2.4-3.66,5.22-5.49,8.46-5.49,5.7,0,9.97,3.27,12.8,9.81,2.22,5.09,3.33,11.33,3.33,18.71Z"/><text x="99.6" y="119.4" text-anchor="middle" class="lp-tag" font-family="Heebo" font-weight="700" font-size="30" fill="var(--fg)">זה כל הסיפור</text></svg>
   </div>
-  <!-- spacer for sound button overlap -->
-  <div style="height:44px; background:#F5F3FF;"></div>
+</div>
+
+<canvas id="mosaic"></canvas>
+
+<header>
+  <a class="brand" href="/"><svg class="logo lg-head" viewBox="0 0 199.18 86" role="img" aria-label="מצגת"><path class="lp lp0" fill="var(--fg)" d="M73.5,43.94c-1.87,5.67-4.84,10.6-8.9,14.79l-1.89-27.26c-.23-3.51-.57-5.85-1.01-7.01-.67-1.77-1.91-2.66-3.73-2.66h-13.41c1.84,6.67,3.01,13.33,3.51,19.96-1.17,4.64-2.74,9.2-4.72,13.68h-19.48l5.65-14.26h8.55c-.82-6.19-2.41-12.65-4.78-19.38h-7.63c1.99-6.99,5.73-14.13,11.22-21.41.73,2.39,1.64,4.77,2.72,7.15h24.12c3.39,0,5.72,1.52,7,4.54.7,1.68,1.17,4.51,1.4,8.51l1.36,23.35Z"/><path class="lp lp1" fill="var(--mag)" d="M104.88,43.65c-.97,4.45-2.54,9.04-4.71,13.78l-4.73-19.13c-1.46,4.14-3.23,8.22-5.3,12.24-3.65,3.82-7.75,6.31-12.31,7.47l3.07-15.57c4.88-1.19,9.07-4.87,12.58-11.03-.61-2.45-1.55-5.39-2.81-8.81-3.21-3.26-6.93-6.1-11.13-8.52l7.28-14.08c4.17,3.32,6.81,5.53,7.91,6.62,3,2.97,4.78,5.8,5.33,8.51.44,2.1,1.21,6.4,2.32,12.91l2.5,15.61Z"/><path class="lp lp2" fill="var(--mag)" d="M121.31,73.88l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM128.49,83.58l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM135.87,74.07l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41Z"/><path class="lp lp3" fill="var(--teal)" d="M82.84,73.88l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM90.02,83.58l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41ZM97.4,74.07l-4.94-4.49,4.04-5.41,4.94,4.49-4.04,5.41Z"/><path class="lp lp4" fill="var(--teal)" d="M147.63,13.2c0,5.7-2.75,11.79-8.24,18.27,3.77,4.16,6.34,7.77,7.72,10.83-1.46,4.87-3.23,9.25-5.31,13.15h-32.49l6.1-14.26h21.03c-2.55-2.51-5.28-4.93-8.21-7.25-3.89-3.06-6.57-5.24-8.04-6.53-5.3-4.61-8.75-8.83-10.36-12.67,2.61-4.99,5.84-9.57,9.7-13.73.26,4.67,2.27,9.46,6.02,14.36,3.31,4,6.62,7.98,9.92,11.94,1.32-1.45,1.98-3.29,1.98-5.51,0-2.74-1.17-5.16-3.51-7.25l8.66-13.87c3.35,4.45,5.02,8.62,5.02,12.52Z"/><path class="lp lp5" fill="var(--fg)" d="M184.91,67.87h-6.36l.35,10.01h-5.35l.26-10.01h-6.44l1-5.99h17.54l-1,5.99Z"/><path class="lp lp6" fill="var(--fg)" d="M199.18,34.27c0,7.86-1.7,14.92-5.09,21.17h-26.7l5.92-14.26h16.75c0-5.2-.77-9.77-2.32-13.71-1.93-4.94-4.73-7.41-8.4-7.41-2.71,0-5.08,1.52-7.09,4.55-1.2,1.81-2.51,4.74-3.94,8.78-1.43,4.05-2.68,8.37-3.76,12.95-3.3,4.9-7.31,9-12.01,12.29l5.65-20.04c1.02-3.61,1.53-6.42,1.53-8.42,0-4.16-2.46-8.6-7.37-13.3l10.67-15.71c4.55,8.31,6.79,15.21,6.73,20.69,1.93-5.11,3.54-8.64,4.82-10.6,2.4-3.66,5.22-5.49,8.46-5.49,5.7,0,9.97,3.27,12.8,9.81,2.22,5.09,3.33,11.33,3.33,18.71Z"/></svg></a>
+  <nav class="mz" id="mznav"></nav>
+  <div class="hend"><a class="pill cta" href="https://wa.me/972526780531">צרו קשר</a><button class="pill" id="openMenu">תפריט ▾</button></div>
+</header>
+
+<div id="top">
+<section class="hero" id="hero">
+  <div class="kick">מצגות וידאו לאירועים משפחתיים</div>
+  <h1>כל אירוע<br />הוא <em>סיפור.</em></h1>
+  <p>אנחנו הופכים את הסיפור שלכם למצגת וידאו שמרגשת את כולם. עריכה מדויקת, מוזיקה מרגשת וטכנולוגיית AI יצירתית. <a class="hl" href="#contact" id="toContact">ספרו לנו על האירוע שלכם ←</a></p>
+  <div class="stats"><div><b>500+</b><span>מצגות שנמסרו</span></div><div><b>10+</b><span>שנות ניסיון</span></div><div><b>100%</b><span>לקוחות מרוצים</span></div><div><b>AI</b><span>טכנולוגיה מתקדמת</span></div></div>
+</section>
+
+<div class="toggle" id="toggle"><span class="ind" id="ind"></span><button class="on" id="tSpiral">ספירלה</button><button id="tList">רשימה</button></div>
+<div id="stage"><div id="helix"></div></div>
+<div id="chip"><img alt=""><div><b></b> <span></span></div></div>
+<div class="count" id="count"><b id="cnt">01</b> / <span id="cntN"></span></div>
+<div class="sbar" id="sbar"><i id="sbarFill"></i></div>
+<div id="hint" aria-hidden="true"><span>גללו לגלות עוד</span><b>↓</b></div>
+</div>
+
+<main id="below">
+  <div id="secs"></div>
+
+</main>
+
+<div id="list"></div><div id="peek"></div>
+
+<button id="sound" aria-label="סאונד"><svg viewBox="0 0 24 24" fill="currentColor"><path id="spk" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+
+<div id="menu">
+  <button class="pill close" id="closeMenu">סגירה ✕</button>
+  <nav>
+    <a href="/מצגות/bar_mitzva">מצגות לאירועים</a>
+    <div class="sub"><a href="/מצגות/bar_mitzva">בר מצווה</a><a href="/מצגות/bat_mitzva">בת מצווה</a><a href="/מצגות/birthday">ימי הולדת</a><a href="/מצגות/wedding">חתונות</a><a href="/מצגות/trip">טיולים</a><a href="/מצגות/other">עוד מצגות</a></div>
+    <a href="/שדרוגי-ai">סרטוני AI</a>
+    <a href="/מחירון">מחירון</a>
+    <a href="/העלאת-קבצים">העלאת קבצים</a>
+    <a href="/שאלות-ותשובות">שאלות ותשובות</a>
+    <a href="/אודותינו">אודותינו</a>
+    <a href="https://wa.me/972526780531" style="color:var(--a2)">צרו קשר בוואטסאפ</a>
+  </nav>
+</div>
+
+<div id="player">
+  <div class="bg"></div>
+  <div class="info"><b></b><span></span></div>
+  <div class="media"></div>
+  <div class="bar"><button id="pp">❚❚</button><button id="pm">🔈</button><div class="track"><i></i></div><a target="_blank" id="plink">למצגת המלאה ←</a></div>
+</div>
+<div id="cursor">סגירה</div>
 
 
-  <!-- TRUST BAR -->
-  <div style="background:#F5F3FF; padding:1rem 6% 1.5rem;">
-    <div style="max-width:900px; margin:0 auto; display:flex; justify-content:center; align-items:center; gap:0; flex-wrap:wrap;" class="trust-bar reveal">
-      <div class="trust-item">
-        <span class="trust-number">500+</span>
-        <span class="trust-label">מצגות שנמסרו</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-number">10+</span>
-        <span class="trust-label">שנות ניסיון</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-number">100%</span>
-        <span class="trust-label">לקוחות מרוצים</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-number">AI</span>
-        <span class="trust-label">טכנולוגיה מתקדמת</span>
-      </div>
-    </div>
-  </div>
+  <script is:inline slot="scripts" set:html={homeData}></script>
+  <script is:inline slot="scripts">
+const player=document.getElementById('player'),cur=document.getElementById('cursor');
+let soundOn=false,playerOn=false,listOn=false,menuOn=false;
+const $=s=>document.querySelector(s);
 
-  <!-- AI SHOWCASE: THAILAND -->
-  <section id="ai-home-section" style="padding: 3.5rem 6%; background: #120330; position: relative; overflow: hidden;">
-    <canvas id="ai-home-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true"></canvas>
-    <div style="max-width: 1100px; margin: 0 auto; position: relative; z-index: 1;">
-      <div style="text-align: center; margin-bottom: 2.5rem;" class="reveal">
-        <div style="display: inline-flex; align-items: center; gap: .4rem; background: linear-gradient(90deg, #6C22FF, #E879F9); color: white; font-size: .72rem; font-weight: 800; letter-spacing: 2px; padding: .35rem 1.1rem; border-radius: 50px; margin-bottom: 1rem;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
-          סרטוני AI
-        </div>
-        <h2 style="font-family: 'Secular One', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); color: white; margin: 0 0 .6rem;">סרטוני AI למצגות</h2>
-        <p style="color: rgba(255,255,255,.65); font-size: .97rem; max-width: 500px; margin: 0 auto; line-height: 1.7;">הנוף מתחיל לזוז, הגלים חיים — זה מה שנוצר מתמונה אחת שהלקוח שלח</p>
-      </div>
-      <div class="reveal" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
-        <div style="text-align: center;">
-          <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 8px 40px rgba(108,34,255,.25);">
-            <img src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20elements/thailand.png" alt="תמונה מקורית מהלקוח — תמונת תאילנד" width="800" height="300" style="width: 100%; height: 300px; object-fit: cover; display: block;" loading="lazy" />
-          </div>
-          <div style="margin-top: .8rem; display: inline-block; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); font-weight: 700; font-size: .82rem; padding: .4rem 1.1rem; border-radius: 50px;">תמונה מקורית מהלקוח</div>
-        </div>
-        <div style="text-align: center;">
-          <div style="border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px #E879F9, 0 0 40px rgba(232,121,249,.45);">
-            <video src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20elements/thailand.mp4" autoplay loop muted playsinline preload="none" style="width: 100%; height: 300px; object-fit: cover; display: block;"></video>
-          </div>
-          <div style="margin-top: .8rem; display: inline-block; background: linear-gradient(90deg, #E879F9, #6C22FF); color: white; font-weight: 700; font-size: .82rem; padding: .4rem 1.1rem; border-radius: 50px;">סרטון שנוצר בעזרת AI</div>
-        </div>
-      </div>
-      <div style="text-align: center; margin-top: 2rem;" class="reveal">
-        <a href="/שדרוגי-ai" style="display: inline-block; background: linear-gradient(90deg, #6C22FF, #E879F9); color: white; font-family: 'Secular One', sans-serif; font-weight: 700; font-size: 1.1rem; padding: .9rem 2.6rem; border-radius: 50px; text-decoration: none; box-shadow: 0 8px 30px rgba(108,34,255,.4);">למגוון סרטוני AI ←</a>
-      </div>
-    </div>
-  </section>
 
-  <script is:inline>
-  (function() {
-    const canvas = document.getElementById('ai-home-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const section = document.getElementById('ai-home-section');
-    let W, H, dots, mouse = { x: -999, y: -999 };
+/* gate spotlight */
+const gate=document.getElementById('gate');let gx=innerWidth/2,gy=innerHeight/2,tx=gx,ty=gy;
+gate.addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+(function gl(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;gate.style.setProperty('--x',gx+'px');gate.style.setProperty('--y',gy+'px');if(!gate.classList.contains('out'))requestAnimationFrame(gl)})();
+/* gate */
+function enter(withSound){soundOn=withSound;updateSound();const g=$('#gate');tx=gx;ty=gy;g.classList.add('opening');setTimeout(()=>{g.classList.add('out');document.body.classList.add('in');moveInd()},800)}
+/* intro (~8 s): thumbnails fly in and settle into the logo's shape, take on its colours,
+   turn into the real logo, then break up again and swirl into the spiral. A click skips it. */
+const mz=document.getElementById('mosaic'),mctx=mz.getContext('2d');
+let introStage='run',introRaf=0,entered=false;
+function goIn(){if(!entered){entered=true;enter(false)}}
+function endIntro(){introStage='done';cancelAnimationFrame(introRaf);mctx.clearRect(0,0,mz.width,mz.height);mz.style.display='none'}
+gate.addEventListener('click',()=>{endIntro();goIn()});
+(function runMosaic(){
+  gate.classList.add('mosaic');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){gate.classList.add('solid');endIntro();setTimeout(goIn,1800);return}
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  mz.width=W*dpr;mz.height=H*dpr;mctx.setTransform(dpr,0,0,dpr,0,0);
+  const svg=gate.querySelector('.lg-gate'),r=svg.getBoundingClientRect(),sc=r.width/199.18;
+  const CELL=Math.max(7,Math.round(r.width/50));
+  // draw the logo's letters off-screen and keep every grid cell that falls inside them
+  const off=document.createElement('canvas');off.width=Math.ceil(r.width);off.height=Math.ceil(88*sc);
+  const o=off.getContext('2d');o.scale(sc,sc);
+  svg.querySelectorAll('path').forEach(p=>{o.fillStyle=getComputedStyle(p).fill;o.fill(new Path2D(p.getAttribute('d')))});
+  const px=o.getImageData(0,0,off.width,off.height).data;
+  const imgs=DATA.filter(d=>d.img).slice(0,36).map(d=>{const im=new Image();im.src=d.img;return im});
+  const cx0=W*.4,cy0=H*.5,T=[];
+  for(let y=0;y<off.height;y+=CELL)for(let x=0;x<off.width;x+=CELL){
+    const cx=Math.min(off.width-1,x+(CELL>>1)),cy=Math.min(off.height-1,y+(CELL>>1)),i=(cy*off.width+cx)*4;
+    if(px[i+3]<128)continue;
+    const a=Math.random()*Math.PI*2,dist=Math.max(W,H)*(.55+Math.random()*.5),tx=r.left+x,ty=r.top+y;
+    const dx=tx-cx0,dy=ty-cy0;
+    T.push({tx,ty,sx:W/2+Math.cos(a)*dist,sy:H/2+Math.sin(a)*dist,rot:(Math.random()-.5)*3,
+      col:`rgb(${px[i]},${px[i+1]},${px[i+2]})`,im:imgs[T.length%imgs.length],u:Math.random(),v:Math.random(),
+      d1:Math.random()*1.2,d2:Math.random()*.5,r0:Math.hypot(dx,dy),a0:Math.atan2(dy,dx)});
+  }
+  const ease=p=>1-Math.pow(1-p,3),cl=p=>p<0?0:p>1?1:p;
+  function tile(t,x,y,s,rot,tint,alpha){
+    if(alpha<=0)return;mctx.save();mctx.globalAlpha=alpha;mctx.translate(x+s/2,y+s/2);mctx.rotate(rot);
+    const im=t.im;
+    if(im.complete&&im.naturalWidth){const cw=im.naturalWidth*.3,ch=Math.min(im.naturalHeight,cw);
+      mctx.drawImage(im,t.u*(im.naturalWidth-cw),t.v*(im.naturalHeight-ch),cw,ch,-s/2,-s/2,s,s)}
+    else{mctx.fillStyle='#2a2830';mctx.fillRect(-s/2,-s/2,s,s)}
+    if(tint>0){mctx.globalAlpha=alpha*tint;mctx.fillStyle=t.col;mctx.fillRect(-s/2,-s/2,s,s)}
+    mctx.restore()}
+  const t0=performance.now(),S=CELL-1;
+  (function frame(now){
+    if(introStage==='done')return;
+    const t=(now-t0)/1000;mctx.clearRect(0,0,W,H);
+    if(t<4.4){                                   // fly in, land, take the logo's colours
+      const tint=cl((t-3.1)/.9);
+      for(const k of T){const p=cl((t-k.d1)/1.8),e=ease(p),s=S*(1+3.2*(1-e));
+        tile(k,k.sx+(k.tx-k.sx)*e,k.sy+(k.ty-k.sy)*e,s,k.rot*(1-e),tint,Math.min(1,p*3))}
+      if(t>4.0&&!gate.classList.contains('solid'))gate.classList.add('solid');   // the real logo fades in on top
+    }else if(t<6.4){                              // the crisp logo alone, diamonds twinkle
+    }else if(t<8.4){                              // break up and swirl toward the spiral
+      goIn();
+      for(const k of T){const p=cl((t-6.4-k.d2)/1.5),e=ease(p),rr=k.r0*(1-e),aa=k.a0+e*2.6;
+        tile(k,cx0+Math.cos(aa)*rr,cy0+Math.sin(aa)*rr,S*(1+e*.8),e*2,1-e,1-e*e)}
+    }else{endIntro();return}
+    introRaf=requestAnimationFrame(frame)})(t0);
+})();
+function updateSound(){$('#spk').setAttribute('d',soundOn?'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z':'M3 9v6h4l5 5V4L7 9H3zm18.6 6.2-1.4 1.4L17.6 14l-2.6 2.6-1.4-1.4 2.6-2.6-2.6-2.6 1.4-1.4 2.6 2.6 2.6-2.6 1.4 1.4-2.6 2.6z');const v=$('#player video');if(v)v.muted=!soundOn}
+$('#sound').onclick=()=>{soundOn=!soundOn;updateSound()};
 
-    function resize() {
-      W = canvas.width = canvas.offsetWidth;
-      H = canvas.height = canvas.offsetHeight;
-    }
-    function makeDots(n) {
-      return Array.from({ length: n }, () => ({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5,
-        r: Math.random() * 2.2 + 1,
-      }));
-    }
-    resize();
-    dots = makeDots(60);
-    window.addEventListener('resize', () => { resize(); dots = makeDots(60); });
+/* spiral */
+const helix=$('#helix'),N=DATA.length;
+const cards=DATA.map((d,i)=>{const c=document.createElement('div');c.className='card'+(d.vid?' ai':'');c.style.backgroundImage=`url("${d.img}")`;c.innerHTML=`<span class="tag">${d.c}</span>`;
+  c.onmouseenter=()=>{hoverCard=c;chip(d)};c.onmouseleave=()=>{hoverCard=null;$('#chip').classList.remove('on')};c.onclick=e=>{if(moved<6)openPlayer(d)};helix.appendChild(c);return c});
+let phase=0,vel=0.006,drag=false,lx=0,ly=0,moved=0;
+let frontIdx=-1;
+const TH=0.52,DY=64;
+function R(){return Math.min(innerWidth*0.3,430)}
+const cntEl=document.getElementById('cnt');document.getElementById('cntN').textContent=N;
+function layout(){
+  const r=R();
+  cards.forEach((c,i)=>{
+    let k=((i-phase)%N+N)%N; if(k>N/2)k-=N;
+    const a=k*TH, x=Math.sin(a)*r, z=Math.cos(a)*r-r, y=k*DY;
+    const vis=Math.abs(k)<9;
+    c.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateY(${a*57.3}deg) rotateX(${k*-2.5}deg)`;
+    c.style.opacity=vis?Math.max(.12,1-Math.abs(k)/9)*(z<-r*1.2?.45:1):0;
+    c.style.pointerEvents=vis&&z>-r*1.3?'auto':'none';
+    c.style.zIndex=Math.round(1000+z);
+  });
+  const idx=((Math.round(phase)%N)+N)%N;cntEl.textContent=String(idx+1).padStart(2,'0');
+  if(document.body.classList.contains('mob')){
+    if(idx!==frontIdx){cards[frontIdx]?.classList.remove('front');frontIdx=idx;cards[idx].classList.add('front');chip(DATA[idx])}}
+  else if(frontIdx>=0){cards[frontIdx].classList.remove('front');frontIdx=-1;if(!hoverCard)$('#chip').classList.remove('on')}
+}
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;moved=0});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{if(drag){const d=(e.clientY-ly)+(e.clientX-lx)*-.6;ly=e.clientY;lx=e.clientX;moved+=Math.abs(d);vel=d*-0.004}
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';peek.style.left=(e.clientX+20)+'px';peek.style.top=(e.clientY-70)+'px'});
+// the page scrolls for real now: while the spiral is still on screen, scrolling also spins it
+let lastSY=scrollY;
+addEventListener('scroll',()=>{const d=scrollY-lastSY;lastSY=scrollY;if(menuOn||playerOn||listOn)return;
+  const spin=innerHeight*SPIN_VH/100;if(scrollY<spin+innerHeight)vel+=d*0.0006;liftTop()},{passive:true});
+const SPIN_VH=40;   // how far you scroll while the spiral only spins, before it starts moving up
+// at the top the page is held: scrolling only spins the spiral, and the page moves on
+// only after a few separate scroll gestures (and enough total scrolling). Back at the top, it holds again.
+const HOLD_GESTURES=3,HOLD_PX=900;
+let held=true,holdAcc=0,gestures=0,lastWheel=0;
+function holdStep(dy){const now=performance.now();if(now-lastWheel>280)gestures++;lastWheel=now;
+  holdAcc+=Math.abs(dy);vel+=dy*0.0009;if(gestures>=HOLD_GESTURES&&holdAcc>=HOLD_PX)held=false;hintUpdate()}
+function hintUpdate(){const p=held?Math.min(1,gestures/HOLD_GESTURES,holdAcc/HOLD_PX):1;
+  document.getElementById('sbarFill').style.width=(p*100)+'%'}
+function rehold(){held=true;holdAcc=0;gestures=0;hintUpdate()}
+let wentDown=false;
+addEventListener('scroll',()=>{if(scrollY>0)wentDown=true;else if(wentDown){wentDown=false;rehold()}},{passive:true});
+addEventListener('wheel',e=>{if(menuOn||playerOn||listOn)return;
+  if(held&&scrollY<=0&&e.deltaY){e.preventDefault();holdStep(e.deltaY)}},{passive:false});
+let tyH=null;
+addEventListener('touchstart',e=>{tyH=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(menuOn||playerOn||listOn||tyH===null)return;const y=e.touches[0].clientY,dy=tyH-y;tyH=y;
+  if(held&&scrollY<=0&&dy){e.preventDefault();holdStep(dy*2.5)}},{passive:false});
+// caption follows the mouse (smoothly, a little behind it); hidden over cards, buttons and the text
+(function(){const h=document.getElementById('hint');if(!matchMedia('(pointer:fine)').matches)return;
+  h.classList.add('follow');let x=-999,y=-999,mx=x,my=y,on=false;
+  addEventListener('pointermove',e=>{mx=e.clientX+18;my=e.clientY+22;
+    on=!!e.target.closest('#stage')&&!e.target.closest('.card')&&!listOn&&!playerOn&&!menuOn;
+    if(x<-900){x=mx;y=my}});
+  document.addEventListener('pointerleave',()=>on=false);
+  (function f(){x+=(mx-x)*.18;y+=(my-y)*.18;h.style.setProperty('--hx',x+'px');h.style.setProperty('--hy',y+'px');
+    h.classList.toggle('on',on&&!document.body.classList.contains('scrolled'));requestAnimationFrame(f)})();
+})();
+function liftTop(){const spin=innerHeight*SPIN_VH/100,lift=Math.max(0,scrollY-spin);
+  document.getElementById('top').style.transform=lift?`translate3d(0,${-lift}px,0)`:'';
+  document.body.classList.toggle('scrolled',lift>40)}
+(function loop(){if(!playerOn){phase+=vel;if(!drag)vel+=(0.006-vel)*0.04;layout()}
+  $('#hero').style.opacity=listOn?0:1;requestAnimationFrame(loop)})();
 
-    section.addEventListener('mousemove', e => {
-      const r = section.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
-    });
-    section.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+/* chip */
+let hoverCard=null;
+function chip(d){const c=$('#chip');c.querySelector('img').src=d.img;c.querySelector('b').textContent=d.t;c.querySelector('span').textContent='· '+d.c;c.classList.add('on')}
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
+/* list view */
+const list=$('#list'),peek=$('#peek');let lastCat='';
+DATA.forEach(d=>{if(d.c!==lastCat){const h=document.createElement('a');h.className='cat';h.textContent=d.c+' ←';h.href=MZURL[({'בר מצווה':'bar','בת מצווה':'bat','יום הולדת':'birthday','סרטון AI':'ai','סרט בתסריט אישי':'ai','עוד מצגות':'other'}[d.c]||'bar')];h.style.display='block';list.appendChild(h);lastCat=d.c}
+  const b=document.createElement('button');b.textContent=d.t;b.onmouseenter=()=>{peek.style.backgroundImage=`url("${d.img}")`;peek.style.opacity=1};b.onmouseleave=()=>peek.style.opacity=0;b.onclick=()=>openPlayer(d);list.appendChild(b)});
+function moveInd(){const on=document.querySelector('.toggle button.on'),ind=$('#ind');ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'}
+addEventListener('resize',moveInd);
+function view(l){listOn=l;list.classList.toggle('on',l);stage.style.opacity=l?0:1;stage.style.pointerEvents=l?'none':'auto';$('#tList').classList.toggle('on',l);$('#tSpiral').classList.toggle('on',!l);moveInd()}
+stage.style.transition='opacity .4s';
+$('#tList').onclick=()=>view(true);$('#tSpiral').onclick=()=>view(false);
 
-      // רקע גרדיאנט דינמי לפי מיקום העכבר
-      const mx = mouse.x < 0 ? W / 2 : mouse.x;
-      const my = mouse.y < 0 ? H / 2 : mouse.y;
-      const grad = ctx.createRadialGradient(mx, my, 0, mx, my, Math.max(W, H) * 0.7);
-      grad.addColorStop(0, 'rgba(108,34,255,0.18)');
-      grad.addColorStop(0.5, 'rgba(232,121,249,0.07)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+/* menu */
+$('#openMenu').onclick=()=>{menuOn=true;$('#menu').classList.add('on')};$('#closeMenu').onclick=()=>{menuOn=false;$('#menu').classList.remove('on')};
 
-      for (const d of dots) {
-        const dx = d.x - mouse.x, dy = d.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 100) { d.vx += dx / dist * .12; d.vy += dy / dist * .12; }
-        d.vx = Math.max(-1.8, Math.min(1.8, d.vx));
-        d.vy = Math.max(-1.8, Math.min(1.8, d.vy));
-        d.x += d.vx; d.y += d.vy;
-        if (d.x < 0 || d.x > W) d.vx *= -1;
-        if (d.y < 0 || d.y > H) d.vy *= -1;
-        const near = dist < 120;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = near ? 'rgba(232,121,249,0.75)' : 'rgba(160,100,255,0.35)';
-        ctx.fill();
-      }
-      for (let i = 0; i < dots.length; i++) {
-        for (let j = i + 1; j < dots.length; j++) {
-          const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 120) {
-            ctx.beginPath();
-            ctx.moveTo(dots[i].x, dots[i].y);
-            ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.strokeStyle = `rgba(180,80,255,${(1 - d / 120) * 0.3})`;
-            ctx.lineWidth = .8;
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
+/* player with pixel transition */
+
+function pixelate(img,canvas,dir,done){
+  const w=canvas.width=img.naturalWidth||img.videoWidth||800,h=canvas.height=img.naturalHeight||img.videoHeight||500;
+  const ctx=canvas.getContext('2d'),t=document.createElement('canvas'),tx=t.getContext('2d');
+  const steps=dir>0?[64,40,24,14,8,4,2]:[2,4,8,14,24,40,64];let k=0;
+  (function s(){if(k>=steps.length){done&&done();return}
+    const b=steps[k++],sw=Math.max(1,Math.round(w/b)),sh=Math.max(1,Math.round(h/b));t.width=sw;t.height=sh;
+    try{tx.drawImage(img,0,0,sw,sh)}catch(e){}
+    ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,w,h);ctx.drawImage(t,0,0,sw,sh,0,0,w,h);setTimeout(s,55)})();
+}
+function openPlayer(d){const u=d.href||MZURL.bar;
+  try{sessionStorage.mzPhase=phase}catch(e){}   // remember where the spiral stood, for the way back
+  location.href=u+(u.includes('?')?'&':'?')+'from='+(d._from||'spiral');return;
+  ['#pp','#pm','.track'].forEach(q=>player.querySelector(q).style.display='');
+  playerOn=true;player.classList.add('on');cur.style.display='block';
+  player.querySelector('.bg').style.backgroundImage=`url("${d.img}")`;
+  player.querySelector('.info b').textContent=d.t;player.querySelector('.info span').textContent=d.c+' · '+d.d;
+  $('#plink').href=d.href;
+  const m=player.querySelector('.media');
+  const img=new Image();img.src=d.img;
+  m.innerHTML='';const cv=document.createElement('canvas');
+  img.onload=()=>{
+    if(d.vid){const v=document.createElement('video');v.src=d.vid;v.loop=true;v.playsInline=true;v.muted=!soundOn;v.autoplay=true;v.style.visibility='hidden';m.appendChild(v);
+      v.addEventListener('loadeddata',()=>{m.appendChild(cv);pixelate(img,cv,1,()=>{v.style.visibility='visible';cv.remove()})});
+      v.ontimeupdate=()=>player.querySelector('.track i').style.width=(v.currentTime/v.duration*100)+'%';v.play().catch(()=>{});
+    } else {img.style.visibility='hidden';m.appendChild(img);m.appendChild(cv);pixelate(img,cv,1,()=>{img.style.visibility='visible';cv.remove();
+      if(d.vimeo&&playerOn){const f=document.createElement('iframe');f.src=`https://player.vimeo.com/video/${d.vimeo}?autoplay=1&muted=${soundOn?0:1}&color=E8008A&title=0&byline=0&portrait=0`;f.allow='autoplay; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';m.appendChild(f);['#pp','#pm','.track'].forEach(q=>player.querySelector(q).style.display='none')}
+      else kenburns(img)})}
+  };
+}
+function kenburns(img){img.animate([{transform:'scale(1)'},{transform:'scale(1.08)'}],{duration:9000,fill:'forwards',easing:'ease-out'});
+  const tr=player.querySelector('.track i');tr.animate([{width:'0%'},{width:'100%'}],{duration:9000,fill:'forwards'})}
+function closePlayer(){const m=player.querySelector('.media');m.querySelector('iframe')?.remove();const src=m.querySelector('img,video');
+  const cv=document.createElement('canvas');m.appendChild(cv);
+  pixelate(src,cv,-1,()=>{player.classList.remove('on');cur.style.display='none';m.innerHTML='';playerOn=false})}
+player.addEventListener('click',e=>{if(e.target.closest('.bar'))return;closePlayer()});
+player.querySelector('.bar').addEventListener('mouseenter',()=>cur.style.display='none');
+player.querySelector('.bar').addEventListener('mouseleave',()=>{if(playerOn)cur.style.display='block'});
+$('#pp').onclick=()=>{const v=player.querySelector('video');if(!v)return;if(v.paused){v.play();$('#pp').textContent='❚❚'}else{v.pause();$('#pp').textContent='▶'}};
+$('#pm').onclick=()=>{soundOn=!soundOn;updateSound()};
+
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(playerOn)closePlayer();if(menuOn)$('#closeMenu').click()}});
+
   </script>
-
-  <!-- GALLERY HEADING -->
-  <section id="gallery" style="padding:1.5rem 6% 0; background:#F5F3FF; text-align:center;">
-    <div style="max-width:800px; margin:0 auto;">
-      <div style="display:inline-block; background:#EDE9FE; color:#7C3AED; font-size:.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.35rem 1rem; border-radius:50px; margin-bottom:1rem;" class="reveal">הגלריה שלנו</div>
-      <h2 style="font-size:clamp(2rem,3.5vw,2.9rem); font-weight:900; color:#12023C; margin-bottom:.8rem; font-family:'Secular One',sans-serif;" class="reveal">
-        דוגמאות למצגות וידאו מקצועיות
-      </h2>
-      <p style="font-size:1rem; color:#6b7280; line-height:1.75; max-width:540px; margin:0 auto;" class="reveal">בחרו קטגוריה וצפו במצגות אמיתיות שיצרנו — כל אחת מותאמת אישית לאירוע ולמשפחה</p>
-    </div>
-  </section>
-
-  <!-- BAR MITZVAH -->
-  <section style="padding:2rem 6% 2.5rem; background:#F5F3FF; position:relative;">
-    <div style="max-width:1200px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
-        <div style="text-align:right;">
-          <div style="display:inline-block; background:#EDE9FE; color:#7C3AED; font-size:.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.3rem 1rem; border-radius:50px; margin-bottom:.6rem;">בר מצווה</div>
-          <h2 style="font-size:clamp(1.7rem,2.5vw,2.4rem); font-weight:900; color:#1A1040; margin-bottom:.4rem; font-family:'Secular One',sans-serif;">מהרגע הראשון עד הרגע הגדול</h2>
-          <p style="font-size:.92rem; color:#9490B8; max-width:480px; line-height:1.75;">מצגת שמספרת את הסיפור האישי — מהלידה ועד הגדלה, עם רגעים שיחרטו בזיכרון לנצח.</p>
-        </div>
-        <a href="/מצגות/bar_mitzva" class="section-cta-btn purple-btn">לכל המצגות ←</a>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.8rem;" class="reveal thumb-grid">
-        {barMitzvaVideos.map(v => (
-          <div class="video-card" data-video-id={v.vimeo_id} data-video-type="vimeo" data-page-slug={slugMap.get(v.vimeo_id) || ''}>
-            <div class="video-thumb-wrap thumb-skeleton" style="background:#1a0533;">
-              {v.thumbnail && <img src={v.thumbnail} alt={v.title} class="video-thumb-img" width="640" height="360" loading="lazy" />}
-              <div class="video-play-overlay">
-                <div class="play-btn purple-play">
-                  <svg width="20" height="20" fill="#7C3AED" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="video-card-body">
-              <div class="video-card-meta">
-                <h3 class="video-card-title">{v.title}</h3>
-                <span class="video-badge purple-badge">בר מצווה</span>
-              </div>
-              <p class="video-card-desc">{v.description || 'מצגת וידאו מרגשת לאירוע הגדול'}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- BAT MITZVAH -->
-  <section style="padding:2rem 6%; background:#FFF0F8; position:relative;">
-    <div style="max-width:1200px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
-        <div style="text-align:right;">
-          <div style="display:inline-block; background:#FCE7F3; color:#BE185D; font-size:.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.3rem 1rem; border-radius:50px; margin-bottom:.6rem;">בת מצווה</div>
-          <h2 style="font-size:clamp(1.7rem,2.5vw,2.4rem); font-weight:900; color:#1A1040; margin-bottom:.4rem; font-family:'Secular One',sans-serif;">מצגת שמדברת ישר ללב</h2>
-          <p style="font-size:.92rem; color:#9490B8; max-width:480px; line-height:1.75;">מצגת מיוחדת שמדגישה את הייחוד והאישיות, עם תמונות ורגעים שנבחרו בקפידה לאורך השנים.</p>
-        </div>
-        <a href="/מצגות/bat_mitzva" class="section-cta-btn pink-btn">לכל המצגות ←</a>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.8rem;" class="reveal thumb-grid">
-        {batMitzvaVideos.map(v => (
-          <div class="video-card" data-video-id={v.vimeo_id} data-video-type="vimeo" data-page-slug={slugMap.get(v.vimeo_id) || ''}>
-            <div class="video-thumb-wrap thumb-skeleton" style="background:#500724;">
-              {v.thumbnail && <img src={v.thumbnail} alt={v.title} class="video-thumb-img" width="640" height="360" loading="lazy" />}
-              <div class="video-play-overlay">
-                <div class="play-btn pink-play">
-                  <svg width="20" height="20" fill="#BE185D" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="video-card-body">
-              <div class="video-card-meta">
-                <h3 class="video-card-title">{v.title}</h3>
-                <span class="video-badge pink-badge">בת מצווה</span>
-              </div>
-              <p class="video-card-desc">{v.description || 'מצגת וידאו שמדברת ישר ללב'}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- BIRTHDAYS -->
-  <section style="padding:2rem 6%; background:#FFFBEB; position:relative;">
-    <div style="max-width:1200px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
-        <div style="text-align:right;">
-          <div style="display:inline-block; background:#FEF3C7; color:#92400E; font-size:.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.3rem 1rem; border-radius:50px; margin-bottom:.6rem;">ימי הולדת</div>
-          <h2 style="font-size:clamp(1.7rem,2.5vw,2.4rem); font-weight:900; color:#1A1040; margin-bottom:.4rem; font-family:'Secular One',sans-serif;">כי כל יום הולדת מגיע לסיפור שלו</h2>
-          <p style="font-size:.92rem; color:#9490B8; max-width:480px; line-height:1.75;">מצגת צבעונית ומרגשת לכל גיל — מיום הולדת ראשון ועד יובל זהב, עם הרגעים שהכי אוהבים.</p>
-        </div>
-        <a href="/מצגות/birthday" class="section-cta-btn amber-btn">לכל המצגות ←</a>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.8rem;" class="reveal thumb-grid">
-        {birthdayVideos.map(v => (
-          <div class="video-card" data-video-id={v.vimeo_id} data-video-type="vimeo" data-page-slug={slugMap.get(v.vimeo_id) || ''}>
-            <div class="video-thumb-wrap thumb-skeleton" style="background:#451a03;">
-              {v.thumbnail && <img src={v.thumbnail} alt={v.title} class="video-thumb-img" width="640" height="360" loading="lazy" />}
-              <div class="video-play-overlay">
-                <div class="play-btn amber-play">
-                  <svg width="20" height="20" fill="#D97706" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="video-card-body">
-              <div class="video-card-meta">
-                <h3 class="video-card-title">{v.title}</h3>
-                <span class="video-badge amber-badge">יום הולדת</span>
-              </div>
-              <p class="video-card-desc">{v.description || 'מצגת וידאו מרגשת ליום המיוחד'}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- EXTRAS -->
-  <section style="padding:2rem 6%; background:#F0FDFA; position:relative;">
-    <div style="max-width:1200px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
-        <div style="text-align:right;">
-          <div style="display:inline-block; background:#CCFBF1; color:#0F766E; font-size:.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:.3rem 1rem; border-radius:50px; margin-bottom:.6rem;">תוספות מיוחדות</div>
-          <h2 style="font-size:clamp(1.7rem,2.5vw,2.4rem); font-weight:900; color:#1A1040; margin-bottom:.4rem; font-family:'Secular One',sans-serif;">עוד קצת קסם לאירוע</h2>
-          <p style="font-size:.92rem; color:#9490B8; max-width:480px; line-height:1.75;">שיר שלטים, "סליחה על השאלה", דיבוב AI של דמויות מוכרות ועוד — תוספות שהופכות כל אירוע לבלתי נשכח.</p>
-        </div>
-        <a href="/מצגות/other" class="section-cta-btn teal-btn">לכל המצגות השונות ←</a>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.8rem;" class="reveal thumb-grid">
-        {extrasVideos.map(v => (
-          <div class="video-card" data-video-id={v.vimeo_id} data-video-type="vimeo" data-page-slug={slugMap.get(v.vimeo_id) || ''}>
-            <div class="video-thumb-wrap thumb-skeleton" style="background:#042f2e;">
-              {v.thumbnail && <img src={v.thumbnail} alt={v.title} class="video-thumb-img" width="640" height="360" loading="lazy" />}
-              <div class="video-play-overlay">
-                <div class="play-btn teal-play">
-                  <svg width="20" height="20" fill="#0D9488" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="video-card-body">
-              <div class="video-card-meta">
-                <h3 class="video-card-title">{v.title}</h3>
-                <span class="video-badge teal-badge">תוספת</span>
-              </div>
-              <p class="video-card-desc">{v.description || 'תוספת מיוחדת לאירוע שלכם'}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <Contact />
-
-  <!-- LIGHTBOX -->
-  <div
-    id="video-lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-label="נגן וידאו"
-    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:600; align-items:center; justify-content:center; padding:1rem;"
-  >
-    <button id="lightbox-close" aria-label="סגור וידאו" style="position:absolute; top:1.2rem; left:1.2rem; background:rgba(255,255,255,.15); border:none; color:white; width:46px; height:46px; border-radius:50%; font-size:1.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:'Heebo',sans-serif; line-height:1;">×</button>
-    <div id="lightbox-content" style="width:min(960px,95vw); aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000;"></div>
-  </div>
-
-</Layout>
-
-<script>
-  // ── Hero sound toggle ───────────────────────────────
-  const heroVideo  = document.getElementById('hero-video') as HTMLVideoElement;
-  const soundBtn   = document.getElementById('hero-sound-btn');
-  const iconMuted  = document.getElementById('hero-sound-icon-muted') as HTMLElement;
-  const iconOn     = document.getElementById('hero-sound-icon-on')    as HTMLElement;
-  const soundLabel = document.getElementById('hero-sound-label')      as HTMLElement;
-  soundBtn?.addEventListener('click', () => {
-    if (!heroVideo) return;
-    heroVideo.muted = !heroVideo.muted;
-    iconMuted.style.display  = heroVideo.muted ? '' : 'none';
-    iconOn.style.display     = heroVideo.muted ? 'none' : '';
-    soundLabel.textContent   = heroVideo.muted ? 'מומלץ להפעיל סאונד' : 'השתקה';
-  });
-
-  // ── Video Lightbox ──────────────────────────────────
-  let lastFocusedElement: HTMLElement | null = null;
-
-  function openLightbox() {
-    const lb = document.getElementById('video-lightbox');
-    if (!lb) return;
-    // שמור איפה היה הפוקוס לפני הפתיחה
-    lastFocusedElement = document.activeElement as HTMLElement;
-    lb.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    // העבר פוקוס לכפתור הסגירה
-    const closeBtn = document.getElementById('lightbox-close');
-    closeBtn?.focus();
+  <script is:inline slot="scripts">
+/* sections under the spiral, in menu order; each shows up to 4 "ראשי" videos, then fills from the sheet order */
+(function(){
+  const secs=document.getElementById('secs');
+  const key=d=>d.vimeo||decodeURIComponent((d.href||'').split('/').pop());
+  ORDER.forEach(k=>{const C=HCATS[k];if(!C||!C.items.length)return;
+    const main=MAIN[k]||[],first=C.items.filter(d=>main.includes(key(d))).sort((a,b)=>main.indexOf(key(a))-main.indexOf(key(b)));
+    const four=[...first,...C.items.filter(d=>!first.includes(d))].slice(0,5);
+    const w=C.h1.split(' '),last=w.pop();
+    const el=document.createElement('section');el.className='sec';el.dataset.k=k;
+    el.innerHTML=`<div class="in"><div class="hd"><div><div class="kick">${C.items.length} דוגמאות אמיתיות</div><h2>${w.join(' ')} <em>${last}</em></h2><p>${C.sub}</p></div><a class="all" href="${MZURL[k]}">לכל ה${k==='ai'?'סרטונים':'מצגות'} ←</a></div><div class="row4"></div></div>`;
+    const row=el.querySelector('.row4');
+    four.forEach((d,i)=>{const t=document.createElement('button');t.className=i===4?'st x5':'st';
+      const title=(d.vimeo&&PAGES[d.vimeo]?.title)||d.t;
+      t.innerHTML=(d.img?`<img loading="lazy" src="${d.img}" alt="">`:(d.prev||d.vid)?`<video muted loop playsinline preload="metadata" src="${d.prev||d.vid}#t=1"></video>`:'')+`<span class="play">▶</span><span class="ttl">${title}</span>`;
+      const v=t.querySelector('video');if(v){t.onmouseenter=()=>v.play().catch(()=>{});t.onmouseleave=()=>v.pause()}
+      t.onclick=()=>openPlayer({...d,t:title,img:d.img||'',href:d.href||MZURL[k],_from:'home-'+k});
+      row.appendChild(t)});
+    secs.appendChild(el)});
+  // a category starts arriving only once it is well into the screen, so each one comes in on its own
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.25,rootMargin:'0px 0px -12% 0px'});
+  document.querySelectorAll('.sec,.rv').forEach(x=>io.observe(x));
+  // scroll-linked dissolve: move each block's soft edge with the window
+  const blocks=[...document.querySelectorAll('.contact')];
+  function dissolve(){const H=innerHeight;
+    blocks.forEach(b=>{const top=b.getBoundingClientRect().top;
+      // starts as the block's top enters the window, fully there once it has risen ~45% of the window
+      const p=Math.max(0,Math.min(1,(H*.98-top)/(H*.45)));
+      b.style.setProperty('--p',p.toFixed(3));b.classList.toggle('full',p>=1)})}
+  // the card being covered sinks back a little and dims as the next one slides over it
+  const cards=[...document.querySelectorAll('.sec')];
+  function stack(){const H=innerHeight;
+    // the row's drift is driven by the pause below (prog per card), not by the scroll position
+    cards.forEach((c,i)=>{const e=prog[i]||0;   // straight, no slow ending: the moment the videos stop, the pause is over
+      const r=c.querySelector('.row4'),x5=r.querySelector('.x5'),d=x5&&x5.offsetWidth?x5.offsetWidth+14:innerWidth*.07;
+      r.style.transform=e?`translateX(${(-e*d).toFixed(1)}px)`:''});
   }
+  /* pause: when a card's middle reaches the middle of the screen, the page stops there.
+     Scrolling then only slides that card's videos left; once they are done, the page moves on to the next card. Same going up. */
+  const prog=cards.map(()=>0),PAUSE_PX=600;let lock=-1;
+  const mid=()=>(76+innerHeight)/2,ctr=c=>{const r=c.getBoundingClientRect();return r.top+r.height/2};
+  function pauseStep(dy){
+    if(lock>=0){const was=prog[lock];prog[lock]=Math.max(0,Math.min(1,was+dy/PAUSE_PX));stack();
+      // done: the videos reached their end, so this same scroll already carries the page on to the next card
+      if((dy>0&&prog[lock]>=1)||(dy<0&&prog[lock]<=0)){lock=-1;return false}
+      return true}
+    for(let i=0;i<cards.length;i++){const m=ctr(cards[i])-mid();
+      if((dy>0&&m>0&&m-dy<=0&&prog[i]<1)||(dy<0&&m<0&&m-dy>=0&&prog[i]>0)){
+        scrollBy(0,m);lock=i;return true}}   // snap the card's middle onto the screen's middle and hold
+    return false}
+  const blocked=()=>menuOn||playerOn||listOn||scrollY<=0||(typeof held!=='undefined'&&held);
+  addEventListener('wheel',e=>{if(blocked()||!e.deltaY)return;if(pauseStep(e.deltaY))e.preventDefault()},{passive:false});
+  let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchmove',e=>{if(blocked()||ty===null)return;const y=e.touches[0].clientY,dy=(ty-y)*2.5;ty=y;if(dy&&pauseStep(dy))e.preventDefault()},{passive:false});
+  addEventListener('scroll',stack,{passive:true});addEventListener('resize',stack);stack();
+  // phone (or a very narrow window, so it can be tried on the computer): the lens band
+  const mq=matchMedia('(hover:none),(max-width:600px)');
+  const tiles=[...document.querySelectorAll('.sec .st')];
+  tiles.forEach(t=>{const m=t.querySelector('img,video');if(!m)return;const l=document.createElement('i');l.className='lens';
+    const c=m.cloneNode();if(c.tagName==='VIDEO'){c.muted=true;c.removeAttribute('src');c.dataset.src=m.getAttribute('src')}l.appendChild(c);m.after(l)});
+  let curV=null;
+  function lens(){if(!document.body.classList.contains('mob'))return;const H=innerHeight;let best=null,bd=1e9;
+    tiles.forEach(t=>{if(!t.offsetParent)return;const r=t.getBoundingClientRect();if(r.bottom<0||r.top>H)return;
+      // line the screen-sized band up with the screen, whatever the picture's own position
+      t.style.setProperty('--mx',(-r.left)+'px');t.style.setProperty('--my',(-r.top)+'px');
+      const d=Math.abs(r.top+r.height/2-H*.48);if(d<bd){bd=d;best=t}});
+    // the preview of the picture nearest the band plays, in both layers, kept in step
+    const v=best&&best.querySelector(':scope>video');if(v!==curV){if(curV){curV.pause();curV._c?.pause()}curV=v;
+      if(v){const c=v._c||(v._c=best.querySelector('.lens video'));if(c&&!c.src)c.src=c.dataset.src;v.play().catch(()=>{});
+        if(c){c.currentTime=v.currentTime;c.play().catch(()=>{})}}}
+    if(curV&&curV._c&&Math.abs(curV._c.currentTime-curV.currentTime)>.15)curV._c.currentTime=curV.currentTime}
+  function mode(){document.body.classList.toggle('mob',mq.matches);lens()}
+  mq.addEventListener('change',mode);addEventListener('scroll',lens,{passive:true});addEventListener('resize',lens);mode()
+  addEventListener('scroll',dissolve,{passive:true});addEventListener('resize',dissolve);dissolve();
+})();
 
-  function closeLightbox() {
-    const lb = document.getElementById('video-lightbox');
-    const content = document.getElementById('lightbox-content');
-    if (lb) lb.style.display = 'none';
-    if (content) content.innerHTML = '';
-    document.body.style.overflow = '';
-    // החזר פוקוס לאלמנט שהיה לפני פתיחת הלייטבוקס
-    lastFocusedElement?.focus();
-  }
+  </script>
+  <script is:inline slot="scripts">
+(function(){const h=location.hash;if(!/^#(spiral|sec-)/.test(h))return;
+  endIntro();entered=true;gate.style.transition='none';gate.classList.add('mosaic','solid','out');document.body.classList.add('in');
+  try{if(h==='#spiral'&&sessionStorage.mzPhase)phase=+sessionStorage.mzPhase}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  if(h.startsWith('#sec-')){const k=h.slice(5),el=document.querySelector('.sec[data-k="'+k+'"]');
+    if(el){held=false;requestAnimationFrame(()=>{const r=el.getBoundingClientRect();scrollTo(0,r.top+scrollY+r.height/2-(76+innerHeight)/2);liftTop()})}}
+  else scrollTo(0,0);
+})();
 
-  // Focus trap — Tab נשאר בתוך הלייטבוקס
-  document.getElementById('video-lightbox')?.addEventListener('keydown', (e: KeyboardEvent) => {
-    const lb = document.getElementById('video-lightbox');
-    if (!lb) return;
-    const focusable = lb.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusable[0];
-    const last  = focusable[focusable.length - 1];
+document.getElementById('toContact').addEventListener('click',e=>{e.preventDefault();document.getElementById('contact').scrollIntoView({behavior:'smooth'})});
+  </script>
+</NewLayout>
 
-    if (e.key === 'Tab') {
-      if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-      } else {
-        if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
-      }
-    }
-    if (e.key === 'Escape') closeLightbox();
-  });
+<style is:global>
+/* the shared page frame gives <main> a narrow centred column; the home page's sections run edge to edge */
+body.homepage main#below{max-width:none}
 
-  document.querySelectorAll('.video-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const el = card as HTMLElement;
-      const slug = el.dataset.pageSlug;
-      if (slug) { window.location.href = '/matzget/' + slug; return; }
-      const type = el.dataset.videoType;
-      const id   = el.dataset.videoId;
-      const src  = el.dataset.videoSrc;
-      const content = document.getElementById('lightbox-content');
-      if (!content) return;
+:root{--bg:#0B0A0E;--fg:#F6F4F2;--mute:#8E8A94;--line:#ffffff1f;--mag:#E8008A;--teal:#139C9A;--teal-l:#22C7C3;--a1:var(--mag);--a2:var(--teal-l);--a3:#FF7A59}
+*{box-sizing:border-box;margin:0;padding:0}
+html:has(body.homepage),body.homepage{height:100%}
+body.homepage{background:var(--bg);color:var(--fg);font-family:Heebo,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.orb{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--a2) 30%,var(--a1) 70%,#2a0f6b);box-shadow:0 0 24px #7c3aed66;flex:none}
+.pill{background:var(--fg);color:#09090C;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.ghost{border:1px solid var(--line);color:var(--fg);background:#ffffff08}
 
-      if (type === 'vimeo' && id) {
-        content.innerHTML = `<iframe src="https://player.vimeo.com/video/${id}?autoplay=1&color=7C3AED" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen tabindex="0"></iframe>`;
-      } else if (type === 'mp4' && src) {
-        content.innerHTML = `<video src="${src}" controls autoplay playsinline style="width:100%;height:100%;background:#000;"></video>`;
-      }
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;text-align:center;transition:opacity .7s,visibility .7s}
+#gate.out{opacity:0;visibility:hidden}
+#gate .lg-gate{width:min(300px,62vw);display:block;margin:0 auto 22px;overflow:visible}
+.lg-gate .lp{opacity:0;transform-box:fill-box;transform-origin:center;animation:rise .7s cubic-bezier(.2,.9,.2,1) forwards}
+.lg-gate .lp6{animation-delay:.1s}.lg-gate .lp5{animation-delay:.2s}.lg-gate .lp4{animation-delay:.3s}.lg-gate .lp1{animation-delay:.5s}.lg-gate .lp0{animation-delay:.7s}
+.lg-gate .lp2,.lg-gate .lp3{animation:pop .5s cubic-bezier(.3,1.6,.5,1) forwards}.lg-gate .lp3{animation-delay:.95s}.lg-gate .lp2{animation-delay:1.1s}
+.lg-gate .lp-tag{opacity:0;animation:fadein .8s 1.35s forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+.lg-head{height:40px;width:auto;display:block}
 
-      openLightbox();
-    });
-  });
+@keyframes bounce{40%{transform:translateY(-5px)}}
+.brand .lp2,.brand .lp3{transform-box:fill-box}
+@keyframes breathe{50%{transform:scale(1.08);box-shadow:0 0 50px #22d3c577}}
+#gate h2{font-weight:400;font-size:17px;line-height:1.5;margin-bottom:20px;opacity:0;animation:fadein .8s 1.6s forwards}
+#gate .pill{opacity:0;animation:fadein .8s 1.9s forwards}
+#gate small{position:fixed;bottom:28px;inset-inline:0;color:var(--mute);font-size:13px}
+#gate small button{text-decoration:underline;color:var(--mute)}
 
-  document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
-  document.getElementById('video-lightbox')?.addEventListener('click', (e) => {
-    if (e.target === document.getElementById('video-lightbox')) closeLightbox();
-  });
+/* ---------- top bar ---------- */
+header{position:fixed;top:0;inset-inline:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:18px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.toggle{position:fixed;left:50%;bottom:26px;z-index:46;transform:translate(-50%,140%);opacity:0;display:flex;gap:0;align-items:center;font-size:14px;font-weight:700;color:var(--mute);padding:5px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px #0006;transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+body.in .toggle{transform:translate(-50%,0);opacity:1;transition-delay:.5s}
+.toggle{display:none!important} /* 2026-12-02: David — nobody browses the list; the spiral is the hook, visitors go by category */
+.toggle button{position:relative;z-index:1;padding:9px 20px;border-radius:999px}
+.toggle .ind{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:var(--fg);transition:left .5s cubic-bezier(.3,1.4,.5,1),width .5s cubic-bezier(.3,1.4,.5,1)}
+.toggle button.on{color:#09090C!important}
+.toggle:hover .ind{box-shadow:0 0 0 4px #e8008a55}
+.toggle button{color:var(--mute);transition:color .2s}
 
-  // ── Thumbnail skeleton — הסר shimmer כשתמונה נטענת ──
-  document.querySelectorAll<HTMLImageElement>('.video-thumb-wrap img').forEach(img => {
-    const wrap = img.closest('.video-thumb-wrap');
-    if (!wrap) return;
-    if (img.complete) {
-      // תמונה כבר במטמון — הסר מיד
-      wrap.classList.remove('thumb-skeleton');
-    } else {
-      img.addEventListener('load',  () => wrap.classList.remove('thumb-skeleton'), { once: true });
-      img.addEventListener('error', () => wrap.classList.remove('thumb-skeleton'), { once: true });
-    }
-  });
-</script>
 
-<style>
-  /* ── Hero shimmer — fix for white parent text ── */
-  .hero-shimmer {
-    background: linear-gradient(120deg, #e879f9 0%, #ffffff 40%, #e879f9 80%);
-    background-size: 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 5s ease infinite;
-  }
 
-  /* ── Hero CTA buttons ── */
-  .hero-cta-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    background: linear-gradient(135deg, #EC4899, #9D5CF6);
-    color: #fff;
-    padding: .95rem 2.2rem;
-    border-radius: 50px;
-    font-weight: 700;
-    font-size: 1rem;
-    text-decoration: none;
-    box-shadow: 0 8px 32px rgba(236,72,153,.45);
-    transition: transform .2s, box-shadow .2s;
-  }
-  .hero-cta-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 38px rgba(236,72,153,.55);
-  }
+/* ---------- hero copy (from the current homepage) ---------- */
+.hero{position:fixed;z-index:30;inset-inline-start:5vw;top:50%;transform:translateY(-50%);max-width:430px;transition:opacity .4s,transform .4s}
+.hero .kick{font-size:13px;letter-spacing:.12em;color:var(--teal-l);margin-bottom:14px}
+.hero h1{font-weight:800;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--teal-l),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c9c9d2;font-size:18px;line-height:1.6;margin:16px 0 22px;font-weight:300}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btns .pill{padding:12px 20px;font-size:15px}
+.price{margin-top:18px;font-size:15px;color:#c9c9d2}
+.price b{color:var(--fg)}
+.stats{display:flex;gap:22px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.stats div b{display:block;font-size:22px;font-weight:800}
+.stats div span{font-size:12px;color:var(--mute)}
 
-  .hero-cta-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    background: transparent;
-    border: 1.5px solid rgba(255,255,255,.5);
-    color: white;
-    padding: .95rem 2.2rem;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 1rem;
-    text-decoration: none;
-    transition: background .2s, border-color .2s;
-  }
-  .hero-cta-secondary:hover {
-    background: rgba(255,255,255,.12);
-    border-color: rgba(255,255,255,.8);
-  }
+/* ---------- spiral ---------- */
+#stage{position:fixed;inset:0;perspective:1400px;perspective-origin:42% 50%;cursor:grab;touch-action:none}
+#stage:active{cursor:grabbing}
+#helix{position:absolute;left:40%;top:50%;transform-style:preserve-3d;transform:rotateZ(-22deg) rotateX(10deg)}
+.card{position:absolute;width:230px;height:144px;margin:-72px 0 0 -115px;border-radius:12px;overflow:hidden;background:#1a1a22 center/cover;box-shadow:0 20px 50px #000a;transition:box-shadow .25s,outline-color .25s;outline:2px solid transparent;will-change:transform,opacity;cursor:pointer}
+.card:hover{outline-color:var(--fg);box-shadow:0 0 0 6px #ffffff14,0 30px 60px #000c}
+.card .tag{position:absolute;bottom:8px;inset-inline-start:8px;font-size:11px;padding:3px 8px;border-radius:999px;background:#000a;backdrop-filter:blur(6px)}
+.card.ai .tag{background:linear-gradient(90deg,var(--a1),var(--a2))}
 
-  /* ── Trust bar ── */
-  .trust-bar { border-radius: 20px; }
-  .trust-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .2rem;
-    padding: 1.2rem 2.8rem;
-  }
-  .trust-number {
-    font-size: 2rem;
-    font-weight: 900;
-    color: #7C3AED;
-    line-height: 1;
-    font-family: 'Secular One', sans-serif;
-  }
-  .trust-label {
-    font-size: .8rem;
-    color: #9490B8;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .trust-divider {
-    width: 1px;
-    height: 44px;
-    background: #E8E6F0;
-    flex-shrink: 0;
-  }
+/* hover chip */
+#chip{position:fixed;left:41%;top:31%;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s ease;pointer-events:none;z-index:45;background:rgba(11,10,14,.85);color:#A9A9B2;border-radius:10px;padding:10px 26px;font-size:clamp(18px,2.1vw,27px);line-height:1.45;font-weight:400;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px #0006}
+#chip.on{opacity:1}
+/* phone: no mouse, so the card at the front of the spiral gets the white frame and its name by itself */
+.mob .card.front{outline-color:var(--fg);box-shadow:0 0 0 6px #ffffff14,0 30px 60px #000c}
+body.mob.scrolled #chip,body.mob:not(.in) #chip{opacity:0}
+.mob #chip{left:50%;top:auto;bottom:96px;transform:translateX(-50%);max-width:88vw;white-space:normal;text-align:center;font-size:15px;line-height:1.35;padding:8px 16px;color:#F6F4F2}
+#chip img,#chip span{display:none}
+#chip b{font-weight:400}
 
-  /* ── Section CTA buttons ── */
-  .section-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .75rem 1.7rem;
-    border-radius: 50px;
-    font-weight: 700;
-    font-size: .88rem;
-    text-decoration: none;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: transform .2s, box-shadow .2s, filter .2s;
-  }
-  .section-cta-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+/* ---------- list view ---------- */
+#list{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:safe center;background:var(--bg);gap:2px;opacity:0;visibility:hidden;transition:.4s;padding:90px 0 80px;overflow:auto}
+#list.on{opacity:1;visibility:visible}
+#list button{font-size:clamp(18px,2.1vw,27px);color:#55555f;transition:color .2s;line-height:1.45}
+#list button:hover{color:var(--fg)}
+#list .cat{font-size:12px;letter-spacing:.2em;color:var(--a2);margin-top:14px}
+#peek{position:fixed;width:220px;height:140px;border-radius:10px;background:center/cover;pointer-events:none;z-index:36;opacity:0;transition:opacity .2s;box-shadow:0 20px 50px #000c}
 
-  .purple-btn { background: #7C3AED; color: white; box-shadow: 0 4px 16px rgba(124,58,237,.3); }
-  .pink-btn   { background: #BE185D; color: white; box-shadow: 0 4px 16px rgba(190,24,93,.3); }
-  .amber-btn  { background: #D97706; color: white; box-shadow: 0 4px 16px rgba(217,119,6,.3); }
-  .teal-btn   { background: #0D9488; color: white; box-shadow: 0 4px 16px rgba(13,148,136,.3); }
+/* ---------- corners ---------- */
+#badge{position:fixed;left:22px;bottom:22px;width:104px;height:104px;z-index:45;cursor:pointer}
+#badge svg{position:absolute;inset:0;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#badge .in{position:absolute;inset:24px;border-radius:14px;background:url(assets/old-couple.jpg) center 25%/cover;transform:rotate(-8deg);box-shadow:0 8px 24px #0009}
+#sound{position:fixed;right:22px;bottom:26px;z-index:45;width:42px;height:42px;border-radius:50%;background:var(--fg);color:#09090C;display:grid;place-items:center}
+#sound svg{width:20px;height:20px}
+#sound{display:none!important}
 
-  /* ── Video cards ── */
-  .video-card {
-    border-radius: 20px;
-    overflow: hidden;
-    background: white;
-    box-shadow: 0 4px 24px rgba(0,0,0,.07);
-    cursor: pointer;
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-  .video-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 48px rgba(0,0,0,.14);
-  }
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;z-index:60;background:#09090Cf2;backdrop-filter:blur(12px);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.35s}
+#menu.on{opacity:1;visibility:visible}
+#menu nav{display:grid;gap:6px;text-align:center}
+#menu nav a{font-size:clamp(26px,3.6vw,46px);font-weight:700;color:#9a9aa6;transition:color .2s}
+#menu nav a:hover{color:var(--fg)}
+#menu .sub{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--mute);margin:2px 0 12px}
+#menu .sub a{font-size:15px;font-weight:400}
+#menu .close{position:absolute;top:18px;left:24px}
 
-  .video-thumb-wrap {
-    aspect-ratio: 16/9;
-    position: relative;
-    overflow: hidden;
-  }
-  .video-thumb-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform .35s ease;
-  }
-  .video-card:hover .video-thumb-img { transform: scale(1.04); }
+/* ---------- player ---------- */
+#player{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:#09090C;cursor:none}
+#player.on{display:grid}
+#player .bg{position:absolute;inset:-40px;background:center/cover;filter:blur(40px) brightness(.45) saturate(1.3)}
+#player .media{position:relative;max-width:78vw;max-height:72vh;border-radius:14px;overflow:hidden;box-shadow:0 30px 90px #000}
+#player .media img,#player .media video{display:block;max-width:78vw;max-height:72vh}
+#player canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#player .info{position:absolute;top:22px;inset-inline:0;text-align:center}
+#player .info b{display:block;font-size:20px}
+#player .info span{color:#c9c9d2;font-size:14px}
+#player .bar{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:999px;padding:6px;cursor:auto}
+#player .bar button{width:34px;height:34px;border-radius:50%;background:var(--fg);color:#09090C;display:grid;place-items:center;font-size:13px}
+#player .bar .track{width:min(40vw,360px);height:4px;border-radius:2px;background:#ffffff33;overflow:hidden}
+#player .bar .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a2),var(--a1))}
+#player .bar a{font-size:13px;font-weight:700;padding:0 12px;white-space:nowrap}
+#cursor{position:fixed;z-index:90;pointer-events:none;background:var(--a2);color:#09090C;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;transform:translate(-50%,-50%);display:none}
 
-  .video-play-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0,0,0,0);
-    transition: background .25s ease;
-  }
-  .video-card:hover .video-play-overlay { background: rgba(0,0,0,.18); }
+@media (max-width:760px){
+  .hero{inset-inline:20px;top:auto;bottom:130px;transform:none;max-width:none}
+  .hero h1{font-size:40px}.hero p{font-size:15px}.stats{display:none}
+  #helix{left:50%;top:30%}
+  .card{width:160px;height:100px;margin:-50px 0 0 -80px}
+  /* phone cleanup (2026-12-02): headline on top, spiral below it, one button, no list/counter/hint/price */
+  .hero{top:92px;bottom:auto}
+  .hero .kick{margin-bottom:10px;font-size:12px}
+  .hero p{margin:12px 0 16px}
+  .toggle,.count,#hint{display:none!important}
+  #helix{top:68%}
+  .hero::before{content:"";position:absolute;z-index:-1;inset:-92px -20px -40px;background:linear-gradient(180deg,var(--bg) 0,var(--bg) 70%,transparent);pointer-events:none}
+  #sound{right:auto;left:22px}
+}
+@media (prefers-reduced-motion:reduce){#badge svg,.lg-gate .lp,.lg-gate .lp-tag,#gate h2,#gate .pill{animation:none;opacity:1}}
 
-  .play-btn {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.93);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 24px rgba(0,0,0,.28);
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-  .video-card:hover .play-btn {
-    transform: scale(1.12);
-    box-shadow: 0 10px 32px rgba(0,0,0,.35);
-  }
+/* entry screen: hero video behind a frosted veil, a sharp "spotlight" follows the mouse */
+#gate{--x:50%;--y:50%;--r:150px;overflow:hidden}
+#gate .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:slowzoom 18s ease-in-out infinite alternate}
+@keyframes slowzoom{to{transform:scale(1.18)}}
+#gate .veil{position:absolute;inset:0;backdrop-filter:blur(16px) saturate(.6) brightness(.32);-webkit-backdrop-filter:blur(16px) saturate(.6) brightness(.32);
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent calc(var(--r) - 40px),#000 calc(var(--r) + 90px));mask:radial-gradient(circle at var(--x) var(--y),transparent calc(var(--r) - 40px),#000 calc(var(--r) + 90px));
+  background:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#0B0A0E66 calc(var(--r) + 220px))}
+#gate .ring{position:absolute;left:var(--x);top:var(--y);width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;border:1px solid #ffffff30;box-shadow:0 0 40px #e8008a33 inset,0 0 60px #139c9a22;pointer-events:none}
+#gate>div:not(.veil):not(.ring){position:relative;z-index:2}
+#gate small{z-index:2}
+#gate.opening .veil,#gate.opening .ring{transition:all .9s cubic-bezier(.7,0,.2,1)}
+#gate.opening{--r:150vmax}
+#gate .lg-gate{transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .6s}
+#gate.opening .lg-gate{transform:scale(.32) translateY(-130vh);opacity:0}
 
-  .video-card-body {
-    padding: 1.2rem 1.3rem 1.3rem;
-    text-align: right;
-  }
-  .video-card-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-direction: row-reverse;
-    gap: .6rem;
-    margin-bottom: .5rem;
-  }
-  .video-card-title {
-    font-size: .97rem;
-    font-weight: 800;
-    color: #1A1040;
-    margin: 0;
-    line-height: 1.35;
-  }
-  .video-card-desc {
-    font-size: .8rem;
-    color: #9490B8;
-    line-height: 1.65;
-    margin: 0;
-  }
+/* logo hover: letters wave right-to-left, dots twinkle */
+.logo .lp{transform-box:fill-box;transform-origin:50% 100%;transition:filter .3s}
+.logo:hover .lp6,.logo:hover .lp5{animation:wave .6s ease}
+.logo:hover .lp4{animation:wave .6s .07s ease}
+.logo:hover .lp1{animation:wave .6s .14s ease}
+.logo:hover .lp0{animation:wave .6s .21s ease}
+.logo:hover .lp3{animation:twinkle .7s .1s ease;filter:drop-shadow(0 0 6px var(--teal))}
+.logo:hover .lp2{animation:twinkle .7s .2s ease;filter:drop-shadow(0 0 6px var(--mag))}
+@keyframes wave{35%{transform:translateY(-12%) scaleY(1.05)}70%{transform:translateY(3%)}}
+@keyframes twinkle{0%{transform:none}40%{transform:scale(1.5) rotate(45deg)}100%{transform:none}}
+.lg-gate{cursor:pointer}
 
-  /* ── Badge colors ── */
-  .video-badge {
-    font-size: .7rem;
-    font-weight: 700;
-    padding: .24rem .8rem;
-    border-radius: 50px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .purple-badge { background: #EDE9FE; color: #7C3AED; }
-  .pink-badge   { background: #FCE7F3; color: #BE185D; }
-  .amber-badge  { background: #FEF3C7; color: #92400E; }
-  .teal-badge   { background: #CCFBF1; color: #0F766E; }
+/* contact form (2026-12-02): the form from mazeget.com, in the new dark look */
+.hero p a.hl{color:var(--teal-l);font-weight:700;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--teal-l) 50%,transparent);white-space:nowrap;transition:color .2s,border-color .2s}
+.hero p a.hl:hover{color:var(--mag);border-color:var(--mag)}
 
-  /* ── Sound button ── */
-  .sound-round-btn {
-    width: 60px; height: 60px; border-radius: 50%;
-    background: linear-gradient(135deg, #7C3AED, #4c1d95);
-    border: 4px solid white;
-    cursor: pointer; z-index: 10;
-    display: flex; align-items: center; justify-content: center;
-    padding: 0;
-    box-shadow: 0 8px 24px rgba(124,58,237,.4);
-    animation: sound-pulse 2.2s ease-out infinite;
-    transition: transform .2s;
-  }
-  .sound-round-btn:hover { transform: scale(1.07); }
-  @keyframes sound-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(124,58,237,.55), 0 8px 24px rgba(124,58,237,.35); }
-    70%  { box-shadow: 0 0 0 14px rgba(124,58,237,0), 0 8px 24px rgba(124,58,237,.35); }
-    100% { box-shadow: 0 0 0 0 rgba(124,58,237,0),   0 8px 24px rgba(124,58,237,.35); }
-  }
 
-  /* ── Responsive ── */
-  @media(max-width:768px){
-    .thumb-grid { grid-template-columns: 1fr !important; }
-    .trust-item { padding: 1rem 1.6rem; }
-    .trust-divider { display: none; }
-    .trust-bar { gap: 0; }
-  }
+:root{--mz-fg:#F6F4F2;--mz-mute:#a5a2ab;--mz-panel:#141318e6;--mz-line:#ffffff1f;--mz-card:#ffffff12}
+header{justify-content:flex-start;gap:26px}
+header .hend{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+#openMenu{display:none!important} /* replaced by the ☰ from nav.js on phone */
+@media (max-width:900px){header .hend .pill.cta{display:none}}
 
-  @media(max-width:500px){
-    .hero-cta-primary, .hero-cta-secondary { width: 100%; justify-content: center; }
-  }
+/* ---------- intro: a mosaic of real presentation thumbnails builds the logo ---------- */
+#mosaic{position:fixed;inset:0;width:100%;height:100%;z-index:101;pointer-events:none}
+#gate.mosaic .lg-gate{width:min(560px,78vw);margin-bottom:0}
+#gate.mosaic .lg-gate .lp{animation:none;opacity:0;transition:opacity .35s}
+#gate.mosaic .lg-gate .lp-tag{animation:none;opacity:0;transition:opacity .6s .25s}
+#gate.mosaic.solid .lg-gate .lp,#gate.mosaic.solid .lg-gate .lp-tag{opacity:1}
+#gate.mosaic.solid .lg-gate .lp3{animation:twinkle .8s .35s ease;filter:drop-shadow(0 0 8px var(--teal))}
+#gate.mosaic.solid .lg-gate .lp2{animation:twinkle .8s .5s ease;filter:drop-shadow(0 0 8px var(--mag))}
+
+/* ---------- the page scrolls: spiral first, then a section per event ---------- */
+html:has(body.homepage),body.homepage{height:auto}
+body.homepage{overflow-x:hidden;overflow-y:auto}
+body.homepage:not(.in){overflow:hidden}
+#top{position:fixed;inset:0;z-index:30;will-change:transform}
+#stage{touch-action:pan-y}
+header{transition:background .3s}
+body.scrolled header{background:#0B0A0Ef2;backdrop-filter:blur(10px)}
+body.scrolled .toggle{opacity:0;pointer-events:none}
+#below{position:relative;z-index:35;margin-top:calc(100vh + 40vh);background:var(--bg);padding:110px 5vw 0}
+.sec{max-width:1280px;margin:0 auto 110px}
+.sec .hd{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}
+.sec .kick{font-size:13px;letter-spacing:.12em;color:var(--teal-l);margin-bottom:10px}
+.sec h2{font-weight:800;font-size:clamp(32px,3.8vw,56px);line-height:1}
+.sec h2 em,.contact h2 em{font-style:normal;background:linear-gradient(90deg,var(--teal-l),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec p{color:#a9a9b2;font-size:16px;margin-top:10px;font-weight:300}
+.sec .all{font-weight:700;font-size:14px;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:9px 16px;transition:background .25s,color .25s}
+.sec .all:hover{background:var(--fg);color:#09090C}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.st{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1a1a22;cursor:pointer;display:block;text-align:right}
+.st img,.st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.85);transition:filter .5s,transform .8s}
+.st:hover img,.st:hover video{filter:none;transform:scale(1.05)}
+/* phone: a fixed diagonal "lens" band across the middle of the screen; whatever part of a picture passes under it is in colour.
+   The picture itself stays grey; .lens holds a colour copy of it that only shows inside the band. */
+.st .lens{display:none}
+.mob .st:hover img,.mob .st:hover video{transform:none}
+.mob .st .lens{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;
+  --band:linear-gradient(162deg,transparent 34%,#000 41%,#000 55%,transparent 62%);
+  -webkit-mask-image:var(--band);mask-image:var(--band);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:100vw 100vh;mask-size:100vw 100vh;
+  -webkit-mask-position:var(--mx,0) var(--my,0);mask-position:var(--mx,0) var(--my,0)}
+.mob .st .lens img,.mob .st .lens video{filter:none!important;transform:none!important}
+.mob .st .ttl,.mob .st .play{z-index:2}
+.st .ttl{position:absolute;inset-inline:0;bottom:0;padding:26px 12px 10px;font-size:13.5px;font-weight:500;line-height:1.3;background:linear-gradient(transparent,#000c)}
+.st .play{position:absolute;top:10px;inset-inline-start:10px;width:28px;height:28px;border-radius:50%;background:#ffffffd9;color:#09090C;display:grid;place-items:center;font-size:11px;opacity:0;transition:opacity .3s}
+.st:hover .play{opacity:1}
+/* dissolve with the scroll: each category (title + all its videos) fades in as one piece,
+   rising a little and coming out of a soft blur, in step with the scroll */
+.contact{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 70px));filter:blur(calc((1 - var(--p,0)) * 6px));will-change:opacity,transform}
+.contact.full{filter:none;will-change:auto}
+@media (prefers-reduced-motion:reduce){.contact{opacity:1;transform:none;filter:none}}
+.contact{text-align:center;padding:90px 0 110px;border-top:1px solid var(--line);max-width:1280px;margin:0 auto}
+.contact .kick{font-size:13px;letter-spacing:.12em;color:var(--teal-l);margin-bottom:14px}
+.contact h2{font-weight:800;font-size:clamp(30px,3.6vw,52px);line-height:1.1;margin-bottom:28px}
+.contact .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.contact .pill{padding:12px 22px;font-size:15px}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:26px 0 34px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;max-width:1280px;margin:0 auto}
+footer div{display:flex;gap:20px;flex-wrap:wrap}
+footer a:hover{color:var(--fg)}
+/* 2026-12-02: the name goes under the picture, not on it */
+.st{aspect-ratio:auto;overflow:visible;background:none;border-radius:0;min-width:0}
+.st>img,.st>video,.st .lens img,.st .lens video{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#1a1a22}
+.st:hover img,.st:hover video{transform:none}
+.mob .st .lens{inset:0 0 auto 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden}
+.st .ttl{position:static;display:block;background:none;padding:9px 2px 0;font-size:14px;color:#d9d7dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{display:none!important}
+@media (max-width:900px){.row4{grid-template-columns:repeat(2,1fr)}.sec .hd{flex-direction:column;align-items:flex-start}}
+
+/* counter + line along the bottom (from round-9-combined): the line fills right to left with each scroll;
+   once it is full, the page moves on to the categories */
+.count{position:fixed;z-index:46;left:28px;bottom:30px;font-size:13px;color:#8d8a92;letter-spacing:.1em;direction:ltr;opacity:0;transition:opacity .6s}
+.count b{color:#fff;font-size:22px;font-weight:700}
+.sbar{position:fixed;z-index:46;left:28px;right:28px;bottom:14px;height:2px;background:#ffffff1a;opacity:0;transition:opacity .6s}
+.sbar i{display:block;height:100%;width:0;margin-inline-start:0;background:linear-gradient(270deg,var(--teal-l),var(--mag));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+body.in .count,body.in .sbar{opacity:1;transition-delay:1s}
+body.scrolled .count,body.scrolled .sbar{opacity:0;transition-delay:0s}
+/* scroll hint above the ספירלה/רשימה switch: a caption and a gently bouncing arrow */
+#hint{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:46;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;transition:opacity .6s;pointer-events:none}
+body.in #hint{opacity:1;transition-delay:1.4s}
+body.scrolled #hint{opacity:0;transition-delay:0s}
+#hint span{font-size:13px;color:#c9c9d2;letter-spacing:.04em}
+#hint b{font-size:20px;color:var(--fg);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#hint b{animation:none}}
+/* with a mouse, the caption rides next to the pointer over the spiral (touch screens keep it at the bottom) */
+#hint.follow{left:0;top:0;bottom:auto;flex-direction:row;gap:7px;padding:6px 13px;border-radius:999px;background:#0B0A0Ed9;border:1px solid #ffffff1f;backdrop-filter:blur(8px);
+  transform:translate3d(var(--hx,-999px),var(--hy,-999px),0);transition:opacity .3s}
+#hint.follow b{font-size:15px}
+body.in #hint.follow{opacity:0;transition-delay:0s}
+body.in #hint.follow.on{opacity:1}
+
+/* stacked cards: each category sticks under the menu, and the next one slides up over it and covers it.
+   Each card is a shade lighter than the one before; the covered card sinks back a little. */
+#below{padding-top:60px}
+#secs{margin:0 -5vw}
+.sec{position:relative;margin:0;max-width:none;padding:44px 5vw 52px;display:flex;flex-direction:column;justify-content:flex-start;
+  background:var(--card,#141319);border-radius:28px 28px 0 0;box-shadow:0 -24px 60px #0009;transform-origin:50% 0;will-change:transform,filter}
+.sec>*{width:100%;max-width:1280px;margin-inline:auto}
+/* each category its own deep shade, all taken from the brand family; --acc is that card's glow + small label */
+.sec[data-k=bar]{--card:#0D2427;--acc:#22C7C3}.sec[data-k=bat]{--card:#26101F;--acc:#E8008A}
+.sec[data-k=birthday]{--card:#2A1812;--acc:#FF7A59}.sec[data-k=wedding]{--card:#27141C;--acc:#F07AA6}
+.sec[data-k=trip]{--card:#0E1B2E;--acc:#4EA8FF}.sec[data-k=ai]{--card:#18122E;--acc:#9B7BFF}.sec[data-k=other]{--card:#221E15;--acc:#E3B65A}
+.sec[data-k]{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%),var(--card)}
+.sec[data-k] .kick{color:var(--acc)}
+/* texts and tiles slide in from the right, one after the other */
+.sec .kick,.sec h2,.sec .hd p,.sec .all,.sec .st{opacity:0;transform:translateX(110px);transition:opacity 1.3s ease,transform 1.7s cubic-bezier(.2,.8,.2,1)}
+.sec.seen .kick,.sec.seen h2,.sec.seen .hd p,.sec.seen .all,.sec.seen .st{opacity:1;transform:none}
+.sec.seen h2{transition-delay:.25s}.sec.seen .hd p{transition-delay:.5s}.sec.seen .all{transition-delay:.7s}
+.sec.seen .st:nth-child(1){transition-delay:.85s}.sec.seen .st:nth-child(2){transition-delay:1.05s}.sec.seen .st:nth-child(3){transition-delay:1.25s}.sec.seen .st:nth-child(4){transition-delay:1.45s}
+/* cards flow one under the other; videos drift left as each card climbs */
+.sec{overflow:clip}.sec .row4{will-change:transform}
+/* a fifth video waits just past the right edge and slides in as the row drifts left */
+.sec .row4{position:relative}
+.sec .st.x5{position:absolute;top:0;right:calc(-1 * ((100% - 42px) / 4 + 14px));width:calc((100% - 42px) / 4)}
+.sec.seen .st:nth-child(5){transition-delay:1.6s}
+@media (max-width:900px){.sec .st.x5{display:none}}
+@media (prefers-reduced-motion:reduce){.sec .kick,.sec h2,.sec .hd p,.sec .all,.sec .st{opacity:1;transform:none;transition:none}}
+.contact{padding-top:110px}
+@media (max-width:900px){.sec{padding:36px 5vw 40px}}
+
 </style>

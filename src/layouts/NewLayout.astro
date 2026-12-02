@@ -22,6 +22,8 @@ interface Props {
   bodyClass?: string;
   /** extra class on the contact section */
   contactClass?: string;
+  /** a page that draws its own header (the home page: the intro logo flies into it) */
+  noHeader?: boolean;
 }
 
 const {
@@ -36,7 +38,8 @@ const {
   formType = '',
   noContact = false,
   bodyClass = '',
-  contactClass = ''
+  contactClass = '',
+  noHeader = false
 } = Astro.props;
 
 const navCats = await getNavCats();
@@ -140,7 +143,7 @@ if (pageUrl) {
     <link rel="stylesheet" href="/n/transitions.css" />
   </head>
   <body class={bodyClass || undefined}>
-    <NewHeader />
+    {!noHeader && <NewHeader />}
     <slot />
     {!noContact && <section class={`contact ${contactClass}`.trim()} id="contact"></section>}
 
