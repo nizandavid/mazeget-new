@@ -4,7 +4,14 @@ import { showcases } from '../../data/ai-showcases';
 import { SHELVES, shelfOf, FILM_STEPS, type ShelfKey } from '../../data/ai-shelves';
 
 // AI page in the site's own language (2026-12-04): three shelves, like the category bands on the home page.
-const featured = showcases.find(s => s.slug === 'nadav-soccer');
+// the reel at the top: 10 seconds from each AI opener and film, one after another (David, 2026-12-04: the old soccer video is dated)
+const seen = new Set<string>();
+const reel = showcases.filter(s => ['openers', 'films'].includes(shelfOf(s.slug).shelf) && s.thumbnailIsVideo && !s.hideFromGrid)
+  .filter(s => !seen.has(s.thumbnail) && seen.add(s.thumbnail))
+  .map(s => ({ src: s.thumbnail, href: `/שדרוגי-ai/${s.slug}`, title: s.title.split(' — ')[0], kind: shelfOf(s.slug).kind }));
+// alternate films and openers so the reel keeps changing pace
+const films = reel.filter(r => r.kind.startsWith('סרט')), opens = reel.filter(r => !r.kind.startsWith('סרט'));
+const reelMix = Array.from({ length: Math.max(films.length, opens.length) }, (_, i) => [films[i], opens[i]]).flat().filter(Boolean);
 const order: ShelfKey[] = ['openers', 'films', 'moments'];
 const shelves = order.map(key => {
   const meta = SHELVES[key];
@@ -40,13 +47,12 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
       </nav>
     </section>
 
-    {featured && (
-      <div class="aifeat reveal">
-        <video id="aiFeat" muted loop playsinline preload="none" data-src={featured.thumbnail}></video>
-        <button class="snd" id="aiSnd" aria-label="הפעלת סאונד">🔇 מומלץ להפעיל סאונד</button>
-        <a class="story" href={`/שדרוגי-ai/${featured.slug}`}>📖 לסיפור המלא מאחורי הסרטון ←</a>
-      </div>
-    )}
+    <div class="reel reveal" id="reel">
+      <video muted playsinline preload="auto"></video>
+      <video muted playsinline preload="auto"></video>
+      <a class="cap" id="reelCap" href="#"><small></small><b></b><span>לצפייה ←</span></a>
+      <div class="dots" id="reelDots">{reelMix.map(() => <i></i>)}</div>
+    </div>
   </main>
 
   {shelves.map(s => (
@@ -97,6 +103,20 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
     </section>
   </main>
 
+  <script is:inline slot="scripts" define:vars={{ reelMix }}>
+  // the reel: 10 seconds of each clip, cross-fading between two video layers
+  (function(){const box=document.getElementById('reel');if(!box||!reelMix.length)return;
+    const vs=[...box.querySelectorAll('video')],cap=document.getElementById('reelCap'),dots=[...document.querySelectorAll('#reelDots i')];
+    let i=-1,top=0,timer;
+    function show(n){i=(n+reelMix.length)%reelMix.length;const r=reelMix[i],next=vs[1-top],cur=vs[top];
+      next.src=r.src;next.currentTime=0;next.loop=true;next.play().catch(()=>{});
+      next.classList.add('on');cur.classList.remove('on');top=1-top;
+      cap.href=r.href;cap.querySelector('small').textContent=r.kind;cap.querySelector('b').textContent=r.title;
+      dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+      clearTimeout(timer);timer=setTimeout(()=>show(i+1),10000)}
+    dots.forEach((d,k)=>d.onclick=()=>show(k));
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){if(i<0)show(0);else vs[top].play().catch(()=>{})}else{vs.forEach(v=>v.pause())}});io.observe(box)})();
+  </script>
   <script is:inline slot="scripts">
   (function(){
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
@@ -108,8 +128,6 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
     document.querySelectorAll('.kinds').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
       g.closest('.in').querySelectorAll('.aic').forEach(c=>{c.hidden=!!b.dataset.k&&c.dataset.kind!==b.dataset.k})}));
-    const fv=document.getElementById('aiFeat'),snd=document.getElementById('aiSnd');
-    if(fv&&snd)snd.onclick=()=>{fv.muted=!fv.muted;snd.textContent=fv.muted?'🔇 מומלץ להפעיל סאונד':'🔊 סאונד פועל';if(!fv.muted)fv.play().catch(()=>{})};
   })();
   </script>
 </NewLayout>
@@ -128,6 +146,18 @@ main.aimain .hero h1{font-size:clamp(34px,4.8vw,62px);max-width:1000px;margin:0 
 .aifeat .snd{position:absolute;bottom:16px;inset-inline-start:16px;padding:10px 16px;border-radius:999px;background:#0B0A0Ecc;backdrop-filter:blur(8px);font-weight:700;font-size:14px}
 .aifeat .story{position:absolute;bottom:16px;inset-inline-end:16px;padding:10px 16px;border-radius:999px;background:#F6F4F2;color:#09090C;font-weight:800;font-size:14px}
 
+
+.reel{position:relative;max-width:1000px;margin:0 auto 40px;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#141318;box-shadow:0 0 0 3px #9B7BFF44,0 0 60px #9b7bff33,0 30px 80px #000a}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
+.reel video.on{opacity:1}
+.reel .cap{position:absolute;z-index:2;bottom:18px;inset-inline-start:18px;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:16px;background:#0B0A0Ecc;backdrop-filter:blur(8px);max-width:70%}
+.reel .cap small{font-size:12px;font-weight:800;color:#9B7BFF}
+.reel .cap b{font-size:17px;font-weight:800;line-height:1.3}
+.reel .cap span{font-size:13px;color:#c9c9d2}
+.reel .dots{position:absolute;z-index:2;bottom:20px;inset-inline-end:18px;display:flex;gap:6px}
+.reel .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff55;cursor:pointer;transition:background .3s,transform .3s}
+.reel .dots i.on{background:#F6F4F2;transform:scale(1.3)}
+@media (max-width:900px){.reel{margin-inline:-5vw;border-radius:0}.reel .cap{bottom:12px;inset-inline-start:12px;padding:8px 12px}.reel .cap b{font-size:14px}.reel .dots{top:12px;bottom:auto;inset-inline-end:12px}}
 /* a shelf = a rounded band in its own colour, like the category bands on the home page */
 .shelf{position:relative;scroll-margin-top:80px;padding:56px 5vw 60px;border-radius:36px 36px 0 0;margin-top:-10px;overflow:clip;
   background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%),linear-gradient(180deg,var(--card),#0B0A0E 92%)}
