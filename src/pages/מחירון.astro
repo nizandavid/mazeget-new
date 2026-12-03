@@ -3,7 +3,7 @@ import NewLayout from '../layouts/NewLayout.astro';
 // The pricing page is the calculator (David, 2026-12-02: "looks more current").
 // Three products: event presentation, AI film, family clip. Prices and rules: memory project_mazeget_ai_pricing.
 const pricingSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"Service\", \"name\": \"מצגות וידאו לאירועים\", \"url\": \"https://mazeget.com/מחירון\", \"provider\": {\"@type\": \"LocalBusiness\", \"name\": \"Mazeget\", \"url\": \"https://mazeget.com\"}, \"areaServed\": \"IL\", \"offers\": [{\"@type\": \"Offer\", \"name\": \"מצגת קצרה\", \"price\": \"360\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 3 דקות, כ-60 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"מצגת בסיסית\", \"price\": \"550\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 6 דקות ודקה נוספת במתנה, כ-120 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"מצגת פרימיום\", \"price\": \"750\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 10 דקות ודקה נוספת במתנה, כ-170 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"קליפ AI במצגת\", \"price\": \"120\", \"priceCurrency\": \"ILS\", \"description\": \"12 שניות של סרטון AI בפתיחה או באמצע המצגת\"}, {\"@type\": \"Offer\", \"name\": \"סרטון AI עם קריינות\", \"price\": \"600\", \"priceCurrency\": \"ILS\", \"description\": \"סרט AI עם קריינות, לדקה\"}, {\"@type\": \"Offer\", \"name\": \"שיר שלטים\", \"price\": \"540\", \"priceCurrency\": \"ILS\", \"description\": \"קליפ משפחתי עד 3 דקות\"}, {\"@type\": \"Offer\", \"name\": \"סליחה על השאלה\", \"price\": \"540\", \"priceCurrency\": \"ILS\", \"description\": \"קוויז משפחתי עד 3 דקות\"}]}";
-const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"כמה זמן לוקח להכין מצגת?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.\"}}, {\"@type\": \"Question\", \"name\": \"כמה תמונות צריך?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.\"}}, {\"@type\": \"Question\", \"name\": \"איך מתמחרים סרטון AI?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"סרט עם קריינות עולה ₪600 לדקה. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.\"}}, {\"@type\": \"Question\", \"name\": \"יש תוספות מחיר לא צפויות?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"לא. המחיר נסגר מראש, לפני שמתחילים. התוספות היחידות הן אלה שבחרתם, למשל אספקה דחופה.\"}}, {\"@type\": \"Question\", \"name\": \"מה מקבלים בסוף?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"קובץ וידאו באיכות HD, מוכן להקרנה באירוע, בטלפון, במחשב או במקרן.\"}}]}";
+const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"כמה זמן לוקח להכין מצגת?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.\"}}, {\"@type\": \"Question\", \"name\": \"כמה תמונות צריך?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.\"}}, {\"@type\": \"Question\", \"name\": \"איך מתמחרים סרטון AI?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"סרט AI מתחיל מ-₪600 לדקה. בונים לכל סיפור דמות, תפאורה, תסריט וסטוריבורד, והמחיר הסופי נקבע אחרי התסריט. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.\"}}, {\"@type\": \"Question\", \"name\": \"יש תוספות מחיר לא צפויות?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"לא. המחיר נסגר מראש, לפני שמתחילים. התוספות היחידות הן אלה שבחרתם, למשל אספקה דחופה.\"}}, {\"@type\": \"Question\", \"name\": \"מה מקבלים בסוף?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"קובץ וידאו באיכות HD, מוכן להקרנה באירוע, בטלפון, במחשב או במקרן.\"}}]}";
 ---
 
 <NewLayout cur="pricing" title="מחירון מצגות וידאו — בר מצווה, חתונה ויום הולדת" description="מחירון מצגות וידאו — ₪360 למצגת קצרה, ₪550 לבסיסית, ₪750 לפרימיום. שקוף וללא הפתעות. בר מצווה, בת מצווה, חתונה ויום הולדת.">
@@ -20,7 +20,7 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
     <div>
       <div class="tabs" id="tabs">
         <button class="on" data-p="pres" style="--c:var(--teal)"><small>מוצר 1</small><b>מצגת לאירוע</b><span>מ-₪360</span></button>
-        <button data-p="film" style="--c:var(--vio)"><small>מוצר 2</small><b>סרטון AI</b><span>₪600 לדקה</span></button>
+        <button data-p="film" style="--c:var(--vio)"><small>מוצר 2</small><b>סרטון AI</b><span>מ-₪600 לדקה</span></button>
         <button data-p="fam" style="--c:var(--org)"><small>מוצר 3</small><b>קליפ משפחתי</b><span>₪540</span></button>
       </div>
 
@@ -42,11 +42,11 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
       <!-- product 2 -->
       <div class="pane" id="p-film" style="--pc:var(--vio)">
         <div class="q"><h4>1. איזה סרט?</h4><div class="opts c2" data-g="ftype">
-          <button class="opt on" data-v="vo"><b>עם קריינות</b><em>₪600 לדקה</em><small>קריין מספר, התמונות קמות לחיים · <a href="/שדרוגי-ai/hagar-michael">דוגמה</a></small></button>
+          <button class="opt on" data-v="vo"><b>עם קריינות</b><em>מ-₪600 לדקה</em><small>קריין מספר, התמונות קמות לחיים · <a href="/שדרוגי-ai/hagar-michael">דוגמה</a></small></button>
           <button class="opt" data-v="talk"><b>עם דמויות מדברות</b><em>הצעה אישית</em><small>דיבוב או כמה דמויות: תחקיר, תסריט, ואז מחיר</small></button>
         </div></div>
         <div class="q" id="fmin"><h4>2. אורך הסרט <small>סרט חתונה הוא בדרך כלל כ-3 דקות</small></h4>
-          <div class="row2"><div class="l"><b>דקות</b><small>₪600 לדקה</small></div><div class="stp" data-s="fmins"><button data-d="-1">−</button><input type="number" inputmode="numeric" min="0" max="60" value="3"><button data-d="1">+</button></div></div>
+          <div class="row2"><div class="l"><b>דקות</b><small>מ-₪600 לדקה · מחיר סופי אחרי התסריט</small></div><div class="stp" data-s="fmins"><button data-d="-1">−</button><input type="number" inputmode="numeric" min="0" max="60" value="3"><button data-d="1">+</button></div></div>
         </div>
         <div class="quote" id="fquote" hidden><b>כל סרט כזה שונה</b><p>מתחילים בשיחת היכרות ותחקיר, כותבים תסריט, ורק אז נותנים מחיר סופי. השאירו פרטים ונחזור אליכם.</p></div>
       </div>
@@ -82,13 +82,13 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
     <h2>שאלות נפוצות</h2>
     <details><summary>כמה זמן לוקח להכין מצגת?</summary><p>בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.</p></details>
     <details><summary>כמה תמונות צריך?</summary><p>כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.</p></details>
-    <details><summary>איך מתמחרים סרטון AI?</summary><p>סרט עם קריינות עולה ₪600 לדקה. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.</p></details>
+    <details><summary>איך מתמחרים סרטון AI?</summary><p>סרט AI מתחיל מ-₪600 לדקה. בונים לכל סיפור דמות, תפאורה, תסריט וסטוריבורד, והמחיר הסופי נקבע אחרי התסריט. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.</p></details>
     <details><summary>יש תוספות מחיר לא צפויות?</summary><p>לא. המחיר נסגר מראש, לפני שמתחילים. התוספות היחידות הן אלה שבחרתם, למשל אספקה דחופה.</p></details>
     <details><summary>מה מקבלים בסוף?</summary><p>קובץ וידאו באיכות HD, מוכן להקרנה באירוע, בטלפון, במחשב או במקרן.</p></details>
   </section>
 
 </main>
-  <div class="seo">מחירון מצגות וידאו לאירועים: מצגת קצרה ₪360, בסיסית ₪550, פרימיום ₪750, דקה נוספת ₪75. קליפ AI במצגת ₪120 לכל 12 שניות, סרטון AI עם קריינות ₪600 לדקה, שיר שלטים וסליחה על השאלה ₪540. מצגות לבר מצווה, בת מצווה, ימי הולדת וחתונות, בהתאמה אישית מלאה.</div>
+  <div class="seo">מחירון מצגות וידאו לאירועים: מצגת קצרה ₪360, בסיסית ₪550, פרימיום ₪750, דקה נוספת ₪75. קליפ AI במצגת ₪120 לכל 12 שניות, סרטון AI מ-₪600 לדקה, שיר שלטים וסליחה על השאלה ₪540. מצגות לבר מצווה, בת מצווה, ימי הולדת וחתונות, בהתאמה אישית מלאה.</div>
   <script is:inline slot="scripts">
 const S={p:'pres',pkg:550,pkgN:'מצגת בסיסית',pkgMin:6,free:1,xmin:0,clips:0,ftype:'vo',fmins:3,fam:'שיר שלטים',fxmin:0,k4:false,urg:false};
 const nis=n=>'₪'+Math.round(n).toLocaleString('he-IL');
