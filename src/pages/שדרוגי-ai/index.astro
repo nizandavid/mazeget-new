@@ -1,84 +1,96 @@
 ---
 import NewLayout from '../../layouts/NewLayout.astro';
 import { showcases } from '../../data/ai-showcases';
+import { SHELVES, shelfOf, FILM_STEPS, type ShelfKey } from '../../data/ai-shelves';
 
-// AI gallery in the new design (2026-12-02). Same text sections as before, so Google keeps what it ranks.
-const all = showcases;
-const allTags = [...new Set(all.flatMap(s => s.tags ?? []))];
-const ideas = [
-  { icon: '👸', text: 'להפוך את הילדה לנסיכה מהאגדות' }, { icon: '🌍', text: 'ליצור סצנה של טיול דמיוני בעולם' },
-  { icon: '🎬', text: 'לשלב פתיחה קולנועית מיוחדת' }, { icon: '🎵', text: 'ליצור שיר אישי בעזרת AI' },
-  { icon: '🎤', text: 'לשלב ברכה בקול מוכר' }, { icon: '⚽', text: 'סלפי עם כוכבי ספורט אהובים' },
-  { icon: '🗼', text: 'לשים את הילד בכל מקום בעולם' }, { icon: '✨', text: 'תמונה שמתחילה לזוז ולחיות' },
-];
-const kinds = [
-  { icon: '🎬', h: 'וידאו AI', items: ['טרנספורמציות וסצנות בתנועה', 'אנימציות על תמונות סטילס', 'אפקטים קולנועיים מרהיבים', 'פתיחות קולנועיות ייחודיות'] },
-  { icon: '🖼️', h: 'תמונות AI', items: ['סצנות דמיוניות שלא צולמו', 'רקעים מיוחדים ומרהיבים', 'קומפוזיציות ייחודיות', 'עולמות פנטזיה ואגדה'] },
-  { icon: '🎵', h: 'אודיו AI', items: ['שירים מותאמים אישית', 'דיבוב בקולות מוכרים', 'ברכות קוליות ייחודיות', 'מוזיקת רקע מותאמת'] },
-];
-const steps = ['שולחים תמונות', 'אנחנו מציעים רעיונות', 'יוצרים עם AI', 'משלבים במצגת', 'מצגת מרגשת ובלתי נשכחת'];
+// AI page in the site's own language (2026-12-04): three shelves, like the category bands on the home page.
+const featured = showcases.find(s => s.slug === 'nadav-soccer');
+const order: ShelfKey[] = ['openers', 'films', 'moments'];
+const shelves = order.map(key => {
+  const meta = SHELVES[key];
+  const items = showcases.filter(s => shelfOf(s.slug).shelf === key && !s.hideFromGrid)
+    .sort((a, b) => meta.kinds.indexOf(shelfOf(a.slug).kind) - meta.kinds.indexOf(shelfOf(b.slug).kind));
+  const kinds = meta.kinds.filter(k => items.some(s => shelfOf(s.slug).kind === k));
+  return { key, meta, items, kinds };
+});
 const faqs = [
-  { q: 'מה זה בעצם סרטון AI במצגת?', a: 'מצגת וידאו מקצועית מהתמונות שלכם, עם תוספת של רגע אחד (או כמה) שנוצר בעזרת בינה מלאכותית. למשל: תמונה שמתחילה לזוז, סצנה דמיונית, דיבוב בקול מוכר, או סלפי עם כוכב. הרגע הזה הוא מה שכולם מדברים עליו אחרי האירוע.' },
-  { q: 'לאיזה אירועים מתאים סרטון AI?', a: 'לכל אירוע — מצגת בר מצווה עם AI, מצגת בת מצווה עם בינה מלאכותית, יום הולדת, חתונה או פרישה. בכל אירוע יש רגע שיכול להפוך לבלתי נשכח.' },
-  { q: 'כמה זה עולה?', a: 'קליפ AI בתוך המצגת עולה ₪120 לכל 12 שניות. סרט AI מתחיל מ-₪600 לדקה, והמחיר הסופי נקבע אחרי התסריט. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית. <a href="/מחירון">למחשבון המחיר ←</a>' },
+  { q: 'מה זה בעצם סרטון AI במצגת?', a: 'מצגת וידאו מקצועית מהתמונות שלכם, עם תוספת של רגע אחד (או כמה) שנוצר בעזרת בינה מלאכותית. למשל: פתיח קולנועי, תמונה שמתחילה לזוז, סלפי עם כוכב, או ברכה בקול מוכר. הרגע הזה הוא מה שכולם מדברים עליו אחרי האירוע.' },
+  { q: 'מה ההבדל בין פתיח AI לסרט AI?', a: 'פתיח הוא קליפ קצר שמשתלב במצגת: בפתיחה, בסיום או בתחילת כל פרק. סרט AI הוא סרט שלם עם סיפור, דמות ותפאורה, שנבנה כולו במיוחד, למשל סרט היכרות לחתונה או סרט לבר מצווה.' },
+  { q: 'כמה זה עולה?', a: 'קליפ AI בתוך המצגת עולה ₪120 לכל 12 שניות. סרט AI מתחיל מ-₪600 לדקה, והמחיר הסופי נקבע אחרי התסריט. <a href="/מחירון">למחשבון המחיר ←</a>' },
+  { q: 'איך נבנה סרט AI?', a: 'מתחילים בשיחת היכרות. אחר כך בונים דמות, מיקום ותפאורה, כותבים תסריט וסטוריבורד, נותנים הצעת מחיר, ורק אז מתחילים לעבוד.' },
   { q: 'צריך לשלוח תמונות מיוחדות?', a: 'לא. תמונה רגילה מהטלפון עובדת מצוין. אנחנו מסבירים בדיוק מה צריך לפי הרגע שתרצו ליצור.' },
-  { q: 'האם זה נראה אמיתי?', a: 'תלוי בסוג. סרטוני תנועה מתמונה נראים מרהיבים. תמונות AI צריכות הנחיה נכונה — אנחנו יודעים מה עובד ומה לא, ורק מציעים מה שיראה טוב באמת.' },
-  { q: 'אפשר להוסיף AI למצגת שכבר הזמנתי?', a: 'בהחלט. אפשר להוסיף סרטון AI בכל שלב — גם אם כבר התחלנו לעבוד יחד.' },
-  { q: 'כמה זמן לוקח?', a: 'סרטון AI מוסיף בדרך כלל 2–4 ימים לזמן ההכנה. לאירועים דחופים — שלחו הודעה ונתאים.' },
+  { q: 'אפשר להוסיף AI למצגת שכבר הזמנתי?', a: 'בהחלט. אפשר להוסיף פתיח או רגע קסם בכל שלב — גם אם כבר התחלנו לעבוד יחד.' },
+  { q: 'כמה זמן לוקח?', a: 'פתיח או רגע קסם מוסיפים בדרך כלל 2–4 ימים לזמן ההכנה. סרט AI שלם לוקח יותר, ונקבע יחד אחרי התסריט.' },
 ];
-const plain = (h: string) => h.replace(/<[^>]+>/g, '');
+const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '').replace(' ←', '') } })) });
 ---
 
 <NewLayout cur="ai" bodyClass="aipage" eventLabel="סרטון AI"
   title="סרטוני AI למצגות — אפקטים, דיבוב ויצירות מיוחדות"
   description="אלמנטים מיוחדים, אפקטים וסצנות שנוצרים בעזרת AI — סרטוני AI שהופכים כל מצגת לחוויה בלתי נשכחת.">
-  <main>
+  <script type="application/ld+json" is:inline set:html={faqSchema} slot="head"></script>
+  <main class="aimain">
     <section class="hero">
       <div class="kick">סרטוני AI</div>
       <h1>מצגות וידאו עם סרטוני AI — <em>מהתמונות שלכם לחוויה שכולם יזכרו</em></h1>
-      <p>תמונה שמתחילה לזוז. ילד שמופיע בסט של Harry Potter. ברכה מרונלדו. אנחנו משלבים סרטון AI אחד שהופך מצגת טובה לבלתי נשכחת.</p>
+      <p>פתיח קולנועי למצגת, סרט שלם עם סיפור ודמויות, או רגע קסם אחד שכולם מדברים עליו.</p>
+      <nav class="jump">
+        {shelves.map(s => <a href={`#${s.key}`} style={`--c:${s.meta.color}`}><b>{s.meta.n}</b>{s.meta.kick}<small>{s.meta.price}</small></a>)}
+      </nav>
     </section>
 
-    <div class="aifeat reveal">
-      <video id="aiFeat" muted loop playsinline preload="none" poster="" data-src="https://pub-0fce3727bd4b426f910073f9e5070a72.r2.dev/ai%20soccer%20titled%20compressed.mp4"></video>
-      <button class="snd" id="aiSnd" aria-label="הפעלת סאונד">🔇 מומלץ להפעיל סאונד</button>
-      <a class="story" href="/שדרוגי-ai/nadav-soccer">📖 לסיפור המלא מאחורי הסרטון ←</a>
-    </div>
+    {featured && (
+      <div class="aifeat reveal">
+        <video id="aiFeat" muted loop playsinline preload="none" data-src={featured.thumbnail}></video>
+        <button class="snd" id="aiSnd" aria-label="הפעלת סאונד">🔇 מומלץ להפעיל סאונד</button>
+        <a class="story" href={`/שדרוגי-ai/${featured.slug}`}>📖 לסיפור המלא מאחורי הסרטון ←</a>
+      </div>
+    )}
+  </main>
 
-    <h2 class="sec-h reveal">כל הדוגמאות</h2>
-    <div class="achips" id="chips">
-      <button class="on" data-t="">הכל</button>
-      {allTags.map(t => <button data-t={t}>{t}</button>)}
-    </div>
-    <div class="aigrid" id="aigrid">
-      {all.map(s => (
-        <a class="aic reveal" href={`/שדרוגי-ai/${s.slug}`} data-tags={(s.tags ?? []).join(',')} data-hide={s.hideFromGrid ? '1' : ''}>
-          <span class="tile">{s.thumbnailIsVideo ? <video muted loop playsinline preload="none" data-src={s.thumbnail}></video> : <img loading="lazy" src={s.thumbnail} alt={s.title} />}</span>
-          <span class="tx"><small>{s.badge}</small><b>{s.title}</b><i set:html={s.description}></i></span>
-        </a>
-      ))}
-    </div>
-    <button class="pill" id="more">עוד דוגמאות</button>
+  {shelves.map(s => (
+    <section class="shelf" id={s.key} style={`--c:${s.meta.color};--card:${s.meta.card}`}>
+      <div class="in">
+        <div class="hd">
+          <div>
+            <div class="kick">{s.meta.n} · {s.meta.kick}</div>
+            <h2>{s.meta.title.split(' ').slice(0, -1).join(' ')} <em>{s.meta.title.split(' ').slice(-1)}</em></h2>
+            <p>{s.meta.sub}</p>
+          </div>
+          <div class="price"><small>מחיר</small><b>{s.meta.price}</b><a href="/מחירון">למחשבון ←</a></div>
+        </div>
+        {s.kinds.length > 1 && (
+          <div class="kinds" data-shelf={s.key}>
+            <button class="on" data-k="">הכל <small>{s.items.length}</small></button>
+            {s.kinds.map(k => <button data-k={k}>{k} <small>{s.items.filter(x => shelfOf(x.slug).kind === k).length}</small></button>)}
+          </div>
+        )}
+        {s.key === 'films' && (
+          <ol class="process" data-mzline>
+            <i class="rail"><i class="fill"></i></i>
+            {FILM_STEPS.map((t, i) => <li data-at={(0.05 + i * 0.13).toFixed(2)}><b>{i + 1}</b>{t}</li>)}
+          </ol>
+        )}
+        <div class="grid">
+          {s.items.map(x => (
+            <a class="aic reveal" href={`/שדרוגי-ai/${x.slug}`} data-kind={shelfOf(x.slug).kind}>
+              <span class="tile">{x.thumbnailIsVideo ? <video muted loop playsinline preload="none" data-src={x.thumbnail}></video> : <img loading="lazy" src={x.thumbnail} alt={x.title} />}</span>
+              <span class="tx"><small>{shelfOf(x.slug).kind}</small><b>{x.title}</b></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
 
-    <h2 class="sec-h reveal">מה אפשר לעשות עם AI</h2>
-    <div class="kinds">
-      {kinds.map(k => <div class="reveal"><span class="ic">{k.icon}</span><b>{k.h}</b><ul>{k.items.map(i => <li>{i}</li>)}</ul></div>)}
-    </div>
-
-    <h2 class="sec-h reveal">רעיונות למצגות עם AI</h2>
-    <p class="sub reveal">אפשר לשלב בכל אירוע — בר מצווה, בת מצווה, יום הולדת, חתונה</p>
-    <div class="ideas">{ideas.map(x => <div class="reveal"><span>{x.icon}</span><p>{x.text}</p></div>)}</div>
-
-    <h2 class="sec-h reveal">איך זה עובד?</h2>
-    <ol class="flow reveal">{steps.map(s => <li>{s}</li>)}</ol>
-
+  <main class="aimain">
     <section class="why reveal">
       <h2>כולם עושים מצגת. <em>לא כולם עושים רגע שעוצר את האולם.</em></h2>
       <p>מצגת וידאו טובה מרגשת — זה ידוע. אבל יש הבדל בין "יפה, בכינו קצת" לבין "רגע, מה זה עכשיו?!"</p>
       <p>סרטון AI הוא אותו רגע. תמונה שפתאום מתחילה לזוז. ילדה שמופיעה בצד הזוהר של Wicked. אבא שמקבל ברכה מכוכב כדורגל אהוב.</p>
       <p>כי בסוף — מצגות שכולם זוכרים הן לא בהכרח הכי ארוכות או הכי יקרות. הן פשוט מכילות <strong>את הרגע הנכון.</strong></p>
     </section>
-
     <section class="faq">
       <h2>שאלות נפוצות</h2>
       {faqs.map(f => <details><summary>{f.q}</summary><p set:html={f.a} /></details>)}
@@ -87,59 +99,88 @@ const plain = (h: string) => h.replace(/<[^>]+>/g, '');
 
   <script is:inline slot="scripts">
   (function(){
-    const PAGE=9,grid=document.getElementById('aigrid'),more=document.getElementById('more'),chips=document.getElementById('chips');
-    const cards=[...grid.children];let tag='',shown=PAGE;
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
-    document.querySelectorAll('main .reveal:not(.aic)').forEach(el=>io.observe(el));
-    // previews load only when near the screen, play only while visible
+    document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
+    // previews load only near the screen and play only while visible
     const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'200px'});
-    function show(){let n=0;cards.forEach(c=>{const ok=tag?(c.dataset.tags||'').split(',').includes(tag):!c.dataset.hide;const vis=ok&&n<shown;if(ok)n++;c.hidden=!vis;
-      if(vis){io.observe(c);const v=c.querySelector('video');if(v)vio.observe(v)}});more.hidden=n<=shown}
-    chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;tag=b.dataset.t;shown=PAGE;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
-    more.onclick=()=>{shown+=PAGE;show()};show();
-    const fv=document.getElementById('aiFeat'),snd=document.getElementById('aiSnd');vio.observe(fv);
-    snd.onclick=()=>{fv.muted=!fv.muted;snd.textContent=fv.muted?'🔇 מומלץ להפעיל סאונד':'🔊 סאונד פועל';if(!fv.muted)fv.play().catch(()=>{})};
+    document.querySelectorAll('video[data-src]').forEach(v=>vio.observe(v));
+    // kind chips filter their own shelf
+    document.querySelectorAll('.kinds').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      g.closest('.in').querySelectorAll('.aic').forEach(c=>{c.hidden=!!b.dataset.k&&c.dataset.kind!==b.dataset.k})}));
+    const fv=document.getElementById('aiFeat'),snd=document.getElementById('aiSnd');
+    if(fv&&snd)snd.onclick=()=>{fv.muted=!fv.muted;snd.textContent=fv.muted?'🔇 מומלץ להפעיל סאונד':'🔊 סאונד פועל';if(!fv.muted)fv.play().catch(()=>{})};
   })();
   </script>
 </NewLayout>
 
 <style is:global>
 body.aipage{--card:#18122E;--acc:#9B7BFF}
-main .hero h1{font-size:clamp(34px,4.8vw,62px);max-width:1000px;margin:0 auto}
-.aifeat{position:relative;max-width:1000px;margin:0 auto 80px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #9B7BFF66,0 0 60px #9b7bff44,0 30px 80px #000a;background:#1a1920}
+.aimain{padding-bottom:20px}
+main.aimain .hero h1{font-size:clamp(34px,4.8vw,62px);max-width:1000px;margin:0 auto}
+.jump{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.jump a{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px;padding:14px 20px 14px 18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);font-weight:800;font-size:18px;text-align:right;transition:transform .3s,background .3s}
+.jump a:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.jump a b{font-size:12px;color:var(--c);letter-spacing:.08em}
+.jump a small{font-size:12.5px;font-weight:500;color:#c9c9d2}
+.aifeat{position:relative;max-width:1000px;margin:0 auto 40px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #9B7BFF55,0 0 60px #9b7bff33,0 30px 80px #000a;background:#1a1920}
 .aifeat video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .aifeat .snd{position:absolute;bottom:16px;inset-inline-start:16px;padding:10px 16px;border-radius:999px;background:#0B0A0Ecc;backdrop-filter:blur(8px);font-weight:700;font-size:14px}
 .aifeat .story{position:absolute;bottom:16px;inset-inline-end:16px;padding:10px 16px;border-radius:999px;background:#F6F4F2;color:#09090C;font-weight:800;font-size:14px}
-main .achips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 30px}
-main .achips button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2e;color:#d9d7dd;font-size:14px;transition:background .25s,color .25s}
-main .achips button.on{background:#F6F4F2;color:#09090C;border-color:#F6F4F2}
-.aigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.aic{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#ffffff06;transition:transform .35s,border-color .35s}
+
+/* a shelf = a rounded band in its own colour, like the category bands on the home page */
+.shelf{position:relative;scroll-margin-top:80px;padding:56px 5vw 60px;border-radius:36px 36px 0 0;margin-top:-10px;overflow:clip;
+  background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%),linear-gradient(180deg,var(--card),#0B0A0E 92%)}
+.shelf .in{max-width:1280px;margin:0 auto}
+.shelf .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
+.shelf .kick{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--c);margin-bottom:8px}
+.shelf h2{font-size:clamp(32px,4vw,56px);font-weight:900;line-height:1.05}
+.shelf h2 em{font-style:normal;color:var(--c)}
+.shelf .hd p{color:#c9c9d2;font-size:17px;line-height:1.65;margin-top:10px;max-width:640px}
+.shelf .price{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 20px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:#0B0A0E80;min-width:240px}
+.shelf .price small{font-size:12px;color:#8E8A94}
+.shelf .price b{font-size:19px;font-weight:900;color:#F6F4F2}
+.shelf .price a{font-size:13.5px;font-weight:700;color:var(--c);margin-top:4px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.kinds button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2e;color:#d9d7dd;font-size:14px;transition:background .25s,color .25s,border-color .25s}
+.kinds button small{opacity:.6;margin-inline-start:4px}
+.kinds button.on{background:var(--c);color:#09090C;border-color:var(--c)}
+.shelf .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.aic{display:flex;flex-direction:column;transition:transform .35s}
 .aic[hidden]{display:none}
-.aic:hover{transform:translateY(-4px);border-color:#9b7bff88}
-.aic .tile{position:relative;display:block;aspect-ratio:16/10;background:#1a1920;overflow:hidden}
-.aic .tile img,.aic .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
-.aic .tx{display:flex;flex-direction:column;gap:6px;padding:16px 18px 20px}
-.aic small{font-size:12px;font-weight:800;letter-spacing:.06em;color:#9B7BFF}
-.aic b{font-size:18px;font-weight:800;line-height:1.35}
-.aic i{font-style:normal;color:#c9c9d2;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#more{display:block;margin:30px auto 90px;padding:13px 28px;font-size:15px}
-main .sec-h{font-size:clamp(26px,3vw,38px);font-weight:900;text-align:center;margin:0 0 26px}
-main .sub{text-align:center;color:#c9c9d2;margin:-14px 0 24px}
-.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:90px}
-.kinds>div{padding:26px;border-radius:22px;border:1px solid var(--line);background:#ffffff06}
-.kinds .ic{font-size:30px}.kinds b{display:block;font-size:21px;font-weight:800;margin:8px 0}
-.kinds ul{list-style:none;color:#c9c9d2;line-height:1.9}.kinds li::before{content:"✓";color:#9B7BFF;margin-inline-end:8px;font-weight:800}
-.ideas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:90px}
-.ideas>div{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;border:1px solid #9b7bff33;background:linear-gradient(90deg,#9b7bff12,#ffffff05)}
-.ideas span{font-size:26px}.ideas p{font-weight:700;font-size:15px;line-height:1.4}
-.flow{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 90px;counter-reset:f}
-.flow li{counter-increment:f;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:#ffffff06;font-weight:700}
-.flow li::before{content:counter(f);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#9B7BFF;color:#09090C;font-weight:900;font-size:14px}
-.why{max-width:800px;margin:0 auto 90px;text-align:center}
+.aic:hover{transform:translateY(-4px)}
+.aic .tile{position:relative;display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:#1a1920;box-shadow:0 14px 36px #0008}
+.aic .tile img,.aic .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aic .tx{display:flex;flex-direction:column;gap:3px;padding:10px 4px 0}
+.aic small{font-size:12px;font-weight:800;color:var(--c)}
+.aic b{font-size:16px;font-weight:700;line-height:1.35}
+.aic.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.aic.reveal.on{opacity:1;transform:none}
+
+/* how a film is made: a line that draws itself through the steps */
+.process{position:relative;list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:6px 0 30px;padding:0}
+.process .rail{position:absolute;top:19px;inset-inline:6%;height:3px;border-radius:3px;background:#ffffff1a}
+.process .fill{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p,0) * 100%);border-radius:3px;background:var(--c)}
+.process li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:700;color:#8E8A94;transition:color .5s}
+.process li b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0B0A0E;box-shadow:inset 0 0 0 2.5px #ffffff33;font-size:15px;transition:background .5s,box-shadow .5s,color .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.process li.lit{color:#F6F4F2}
+.process li.lit b{background:var(--c);color:#09090C;box-shadow:none;transform:scale(1.1)}
+
+.why{max-width:800px;margin:80px auto 70px;text-align:center}
 .why h2{font-size:clamp(26px,3.2vw,40px);font-weight:900;line-height:1.2;margin-bottom:18px}
 .why h2 em{font-style:normal;background:linear-gradient(90deg,#22C7C3,#9B7BFF,#E8008A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .why p{color:#c9c9d2;font-size:18px;line-height:1.8;margin-top:10px}.why strong{color:#F6F4F2}
-main .faq details p a{color:#9B7BFF;font-weight:700}
-@media (max-width:900px){.aigrid,.kinds{grid-template-columns:1fr}.ideas{grid-template-columns:1fr 1fr}.aifeat{margin-inline:-5vw;border-radius:0}.aifeat .snd,.aifeat .story{font-size:12.5px;padding:8px 12px}}
+main.aimain .faq details p a{color:#9B7BFF;font-weight:700}
+@media (max-width:900px){
+  .jump a{min-width:0;flex:1 1 100%}
+  .shelf{border-radius:26px 26px 0 0;padding:40px 18px 44px}
+  .shelf .hd{flex-direction:column;align-items:stretch}
+  .shelf .grid{grid-template-columns:1fr;gap:22px}
+  .process{grid-template-columns:1fr;gap:12px;padding-inline-start:4px}
+  .process .rail{top:20px;bottom:20px;inset-inline:auto;inset-inline-start:23px;width:3px;height:auto}
+  .process .fill{inset-inline:0;inset-block:auto;top:0;width:auto;height:calc(var(--p,0) * 100%)}
+  .process li{flex-direction:row;text-align:right;font-size:15px}
+  .aifeat{margin-inline:-5vw;border-radius:0}
+  .aifeat .snd,.aifeat .story{font-size:12.5px;padding:8px 12px}
+}
 </style>
