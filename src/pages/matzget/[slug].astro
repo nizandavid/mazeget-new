@@ -171,7 +171,7 @@ const catH1 = page.category_he || `מצגות ${page.category_label}`;
 <NewLayout
   cur={short}
   title={`${page.title} | Mazeget`}
-  description={(page.description?.length > 155 ? page.description.slice(0, 152) + '...' : page.description) || `${page.section1?.slice(0, 150) || `מצגת וידאו ל${page.category_label} — מקצועית ומרגשת`}`}
+  description={(page.description?.length > 155 ? page.description.slice(0, 152) + '...' : page.description) || `${page.section1?.slice(0, 150) || `מצגת וידאו ל${page.category_label} — מקצועית ומרגשת`}.`}
   ogImage={thumbnailUrl}
   noindex={!indexable}
   eventLabel={page.category_label}
