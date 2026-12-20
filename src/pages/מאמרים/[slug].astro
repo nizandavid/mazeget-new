@@ -137,7 +137,7 @@ function dropRepeatedTitle(html: string): string {
       <a class="back" href="/מאמרים">→ כל המאמרים</a>
       {cat && <small>{cat}</small>}
       <h1 set:html={post.title.rendered} />
-      <em>{formatDate(post.date)}</em>
+      <em>{post.updated_on ? `עודכן ב-${formatDate(post.updated_on)}` : formatDate(post.date)}</em>
     </div>
     {featuredImage && <div class="cover"><img src={featuredImage} alt={post._embedded?.['wp:featuredmedia']?.[0]?.alt_text || clean(post.title.rendered)} /></div>}
     <div class="prose" set:html={dropRepeatedTitle(processContent(post.content.rendered)).replace(/\s(style|class)="[^"]*"/g, '')} />
