@@ -72,6 +72,16 @@ for (const it of items) { const p = pageMap.get(it.vimeo); if (p) PAGES[it.vimeo
 const SUBS: Record<string, string> = Object.fromEntries(videos.filter(v => v.subcategory).map(v => [v.vimeo_id, v.subcategory]));
 const DURS: Record<string, number> = Object.fromEntries(videos.filter(v => v.duration).map(v => [v.vimeo_id, Math.round(v.duration)]));
 const pageData = `const MZ_SLUG=${JSON.stringify(short)};const MZ_CAT=${JSON.stringify({ label, h1: h1Text, sub: catInfo?.description ?? '', items })};const PAGES=${JSON.stringify(PAGES)};const SUBS=${JSON.stringify(SUBS)};const DURS=${JSON.stringify(DURS)};const AITAGS={};`;
+// short text under the gallery, for visitors on the phone, Google and AI assistants (wording approved by David, 2026-12-20)
+const ABOUT: Record<string, { h: string; p: string[] }> = {
+  bar: { h: 'מצגת לבר מצווה שמספרת את הסיפור שלו', p: [
+    'מצגת לבר מצווה מספרת את הסיפור של הילד ושל כל המשפחה: מהתמונות הראשונות, דרך החברים והתחביבים, ועד הרגע הגדול באולם. אתם שולחים תמונות וסרטונים, ואנחנו עורכים אותם עם מוזיקה, כתוביות ואפקטים בסגנון שמתאים לו.',
+    'המחיר מתחיל ב-₪360 למצגת של עד 3 דקות, עם כ-60 תמונות. הבסיסית, עד 6 דקות, עולה ₪550, והפרימיום, עד 10 דקות, עולה ₪750. בכל מצגת מקבלים במתנה אנימציית פתיחה, שבה תמונה של החוגג קמה לחיים.' ] },
+  bat: { h: 'מצגת לבת מצווה, בסגנון שלה', p: [
+    'כל ילדה היא סיפור אחר, ולכן כל מצגת לבת מצווה נבנית בהתאמה אישית: התמונות שהיא אוהבת, המוזיקה שלה והרגעים עם המשפחה והחברות. אפשר לשלב סרטונים, ברכות מבני המשפחה וגם קליפים של AI.',
+    'מצגת של עד 3 דקות עולה ₪360, עד 6 דקות ₪550 ועד 10 דקות ₪750. היא מוכנה בדרך כלל תוך 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, ומגיעה כקובץ וידאו מוכן להקרנה באולם.' ] },
+};
+const about = ABOUT[short];
 const words = h1Text.split(' '), last = words.pop();
 const h1Lines = words.length > 1 ? [words.slice(0, -1).join(' '), words.slice(-1)[0]] : [words.join(' ')];
 const h1Html = [...h1Lines.filter(Boolean), `<em>${last}.</em>`].map(l => `<span><i>${l}</i></span>`).join('');
@@ -237,6 +247,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('plx'
   </script>
   <script is:inline slot="scripts" src="/n/lens.js"></script>
   <script is:inline slot="scripts">mzLens('.tile')</script>
+  {about && <section class="cat-txt"><h2>{about.h}</h2>{about.p.map(t => <p>{t}</p>)}</section>}
 </NewLayout>
 
 <style is:global>
@@ -394,10 +405,14 @@ a:hover>.hlogo .lp2,a:hover>.hlogo .lp3{animation:tw .7s .1s ease}
 
 
 /* contact form + footer at the end of the page (phone, where the page scrolls); a dark band in the category colour */
+.cat-txt{display:none}
+@media (max-width:900px){.cat-txt{display:block;background:var(--card,#0B0A0E);color:#F6F4F2;padding:56px 22px 40px;margin-top:10px;text-align:center}
+  .cat-txt h2{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:18px}
+  .cat-txt p{color:#d9d7dd;font-size:16.5px;line-height:1.75;margin-bottom:14px}}
 .catfoot{display:none}
 @media (max-width:900px){.catfoot{display:block;background:var(--card,#0B0A0E);background:linear-gradient(180deg,var(--card,#0B0A0E),#0B0A0E 60%);padding:64px 18px 0;margin-top:10px}}
 
-
+@media (max-width:900px){.cat-txt+#contact.catfoot{margin-top:0}}
 /* ── phone: feed of big cards ── */
 @media (max-width:900px){
   .m-feed .cols,.m-rows .cols{display:block;padding:18px 0 70px;direction:rtl}
