@@ -3,7 +3,7 @@ import NewLayout from '../layouts/NewLayout.astro';
 // The pricing page is the calculator (David, 2026-12-02: "looks more current").
 // Three products: event presentation, AI film, family clip. Prices and rules: memory project_mazeget_ai_pricing.
 const pricingSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"Service\", \"name\": \"מצגות וידאו לאירועים\", \"url\": \"https://mazeget.com/מחירון\", \"provider\": {\"@type\": \"LocalBusiness\", \"name\": \"Mazeget\", \"url\": \"https://mazeget.com\"}, \"areaServed\": \"IL\", \"offers\": [{\"@type\": \"Offer\", \"name\": \"מצגת קצרה\", \"price\": \"360\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 3 דקות, כ-60 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"מצגת בסיסית\", \"price\": \"550\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 6 דקות ודקה נוספת במתנה, כ-120 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"מצגת פרימיום\", \"price\": \"750\", \"priceCurrency\": \"ILS\", \"description\": \"מצגת וידאו עד 10 דקות ודקה נוספת במתנה, כ-170 תמונות\"}, {\"@type\": \"Offer\", \"name\": \"קליפ AI במצגת\", \"price\": \"120\", \"priceCurrency\": \"ILS\", \"description\": \"12 שניות של סרטון AI בפתיחה או באמצע המצגת\"}, {\"@type\": \"Offer\", \"name\": \"סרטון AI עם קריינות\", \"price\": \"600\", \"priceCurrency\": \"ILS\", \"description\": \"סרט AI עם קריינות, לדקה\"}, {\"@type\": \"Offer\", \"name\": \"שיר שלטים\", \"price\": \"540\", \"priceCurrency\": \"ILS\", \"description\": \"קליפ משפחתי עד 3 דקות\"}, {\"@type\": \"Offer\", \"name\": \"סליחה על השאלה\", \"price\": \"540\", \"priceCurrency\": \"ILS\", \"description\": \"קוויז משפחתי עד 3 דקות\"}]}";
-const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"כמה זמן לוקח להכין מצגת?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.\"}}, {\"@type\": \"Question\", \"name\": \"כמה תמונות צריך?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.\"}}, {\"@type\": \"Question\", \"name\": \"איך מתמחרים סרטון AI?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"סרט AI מתחיל מ-₪600 לדקה. בונים לכל סיפור דמות, תפאורה, תסריט וסטוריבורד, והמחיר הסופי נקבע אחרי התסריט. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.\"}}, {\"@type\": \"Question\", \"name\": \"יש תוספות מחיר לא צפויות?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"לא. המחיר נסגר מראש, לפני שמתחילים. התוספות היחידות הן אלה שבחרתם, למשל אספקה דחופה.\"}}, {\"@type\": \"Question\", \"name\": \"מה מקבלים בסוף?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"קובץ וידאו באיכות HD, מוכן להקרנה באירוע, בטלפון, במחשב או במקרן.\"}}]}";
+const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"כמה עולה מצגת לבר מצווה או בת מצווה?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"מצגת לבר מצווה או בת מצווה מתחילה מ-₪360, עד 3 דקות. מצגת בסיסית עד 6 דקות עולה ₪550, ומצגת פרימיום עד 10 דקות עולה ₪750. בבסיסית ובפרימיום מקבלים דקה נוספת במתנה.\"}}, {\"@type\": \"Question\", \"name\": \"כמה עולה מצגת לחתונה?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"מצגת לחתונה מתחילה מ-₪360, עד 3 דקות. כדי לספר את סיפור האהבה בנחת מתאימות יותר הבסיסית (₪550) או הפרימיום (₪750).\"}}, {\"@type\": \"Question\", \"name\": \"כמה עולה מצגת ליום הולדת?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"מצגת ליום הולדת, בכל גיל, מתחילה מ-₪360, עד 3 דקות. כשיש הרבה תמונות וסרטונים מתאימות יותר הבסיסית (₪550) או הפרימיום (₪750).\"}}, {\"@type\": \"Question\", \"name\": \"כמה זמן לוקח להכין מצגת?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.\"}}, {\"@type\": \"Question\", \"name\": \"כמה תמונות צריך?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.\"}}, {\"@type\": \"Question\", \"name\": \"איך מתמחרים סרטון AI?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"סרט AI מתחיל מ-₪600 לדקה. בונים לכל סיפור דמות, תפאורה, תסריט וסטוריבורד, והמחיר הסופי נקבע אחרי התסריט. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.\"}}, {\"@type\": \"Question\", \"name\": \"יש תוספות מחיר לא צפויות?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"לא. המחיר נסגר מראש, לפני שמתחילים. התוספות היחידות הן אלה שבחרתם, למשל אספקה דחופה.\"}}, {\"@type\": \"Question\", \"name\": \"מה מקבלים בסוף?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"קובץ וידאו באיכות HD, מוכן להקרנה באירוע, בטלפון, במחשב או במקרן.\"}}]}";
 ---
 
 <NewLayout cur="pricing" title="מחירון מצגות וידאו — בר מצווה, חתונה ויום הולדת" description="מחירון מצגות וידאו — ₪360 למצגת קצרה, ₪550 לבסיסית, ₪750 לפרימיום. שקוף וללא הפתעות. בר מצווה, בת מצווה, חתונה ויום הולדת.">
@@ -11,7 +11,7 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
   <script type="application/ld+json" is:inline set:html={faqSchema} slot="head"></script>
 <main>
   <section class="hero">
-    <div class="kick">מחשבון מחיר</div>
+    <div class="kick">מחירון מצגות</div>
     <h1>בונים מצגת,<br /><em>רואים את המחיר.</em></h1>
     <p>בוחרים מה רוצים, והמחיר מתעדכן מיד. בלי הפתעות.</p>
   </section>
@@ -78,8 +78,16 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
     </aside>
   </section>
 
+  <section class="incl">
+    <h2>מה כלול במחיר המצגת</h2>
+    <ul><li>עריכת וידאו מקצועית</li><li>מוזיקה שמתאימה לסגנון שלכם</li><li>כתוביות מעוצבות</li><li>מעברים ואפקטים</li><li>שילוב של תמונות וסרטונים</li><li>תיקונים אחרי הסקיצה הראשונה</li></ul>
+  </section>
+
   <section class="faq">
     <h2>שאלות נפוצות</h2>
+    <details><summary>כמה עולה מצגת לבר מצווה או בת מצווה?</summary><p>מצגת לבר מצווה או בת מצווה מתחילה מ-₪360, עד 3 דקות. מצגת בסיסית עד 6 דקות עולה ₪550, ומצגת פרימיום עד 10 דקות עולה ₪750. בבסיסית ובפרימיום מקבלים דקה נוספת במתנה.</p></details>
+    <details><summary>כמה עולה מצגת לחתונה?</summary><p>מצגת לחתונה מתחילה מ-₪360, עד 3 דקות. כדי לספר את סיפור האהבה בנחת מתאימות יותר הבסיסית (₪550) או הפרימיום (₪750).</p></details>
+    <details><summary>כמה עולה מצגת ליום הולדת?</summary><p>מצגת ליום הולדת, בכל גיל, מתחילה מ-₪360, עד 3 דקות. כשיש הרבה תמונות וסרטונים מתאימות יותר הבסיסית (₪550) או הפרימיום (₪750).</p></details>
     <details><summary>כמה זמן לוקח להכין מצגת?</summary><p>בדרך כלל 3–7 ימי עסקים מרגע שקיבלנו את כל החומרים, כולל סקיצה ותיקונים. לאירוע דחוף אפשר לתאם אספקה תוך 48 שעות.</p></details>
     <details><summary>כמה תמונות צריך?</summary><p>כ-60 תמונות למצגת קצרה, כ-120 לבסיסית וכ-170 לפרימיום. סרטוני וידאו יכולים להחליף חלק מהתמונות.</p></details>
     <details><summary>איך מתמחרים סרטון AI?</summary><p>סרט AI מתחיל מ-₪600 לדקה. בונים לכל סיפור דמות, תפאורה, תסריט וסטוריבורד, והמחיר הסופי נקבע אחרי התסריט. קליפ AI בתוך מצגת עולה ₪120 לכל 12 שניות, כלומר אותו מחיר. סרט עם דמויות מדברות או כמה דמויות מקבל הצעת מחיר אישית, אחרי תחקיר ותסריט.</p></details>
@@ -184,6 +192,13 @@ $('#send').onclick=()=>{const c=document.getElementById('contact');c.scrollIntoV
 .lenall b{color:var(--teal);font-weight:800}
 .lenall:empty{display:none}
 .sum .lenall+.tot{border-top:0;padding-top:8px}
+/* what the price includes */
+.incl{max-width:780px;margin:0 auto 70px}
+main .incl h2{font-size:28px;font-weight:800;margin-bottom:20px;text-align:center}
+.incl ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 26px}
+.incl li{display:flex;gap:10px;font-size:16px;line-height:1.5;color:#d9d7dd}
+.incl li::before{content:"✓";color:var(--teal);font-weight:800}
+@media (max-width:900px){.incl{margin-bottom:56px}.incl ul{grid-template-columns:1fr}}
 /* summary */
 .sum{position:sticky;top:96px;padding:22px;border-radius:24px;border:1px solid var(--line);background:#141318}
 .sum h4{font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.06em;margin-bottom:12px}
