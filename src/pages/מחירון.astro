@@ -64,7 +64,7 @@ const faqSchema = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\"
 
       <div class="q" id="common"><h4>תוספות <small>לכל סוג של הפקה</small></h4>
         <div class="row2"><div class="l"><b>שדרוג 4K</b><small>+₪120 · למסכים גדולים במיוחד</small></div><button class="sw" data-t="k4" aria-label="4K"></button></div>
-        <div class="row2"><div class="l"><b>אספקה דחופה</b><small>+50% · מוכן תוך 48 שעות</small></div><button class="sw" data-t="urg" aria-label="דחוף"></button></div>
+        <div class="row2"><div class="l"><b>אספקה דחופה</b><small>+30% · מוכן תוך 48 שעות</small></div><button class="sw" data-t="urg" aria-label="דחוף"></button></div>
       </div>
     </div>
 
@@ -121,7 +121,7 @@ function draw(){L=[];let sub=0,quote=false;
     if(S.ftype==='talk')quote=true;else{L.push([`סרט AI עם קריינות, ${S.fmins} דק׳`,S.fmins*600]);sub+=S.fmins*600}}
   if(S.p==='fam'){L.push([S.fam+', עד 3 דק׳',540]);sub+=540;if(S.fxmin)L.push([S.fxmin===1?'דקה נוספת':`${S.fxmin} דקות נוספות`,S.fxmin*180]),sub+=S.fxmin*180;label=S.fam}
   $('#common').hidden=quote;
-  if(!quote){if(S.k4)L.push(['שדרוג 4K',120]),sub+=120;if(S.urg)L.push(['אספקה דחופה (+50%)',sub*.5]),sub*=1.5}
+  if(!quote){if(S.k4)L.push(['שדרוג 4K',120]),sub+=120;if(S.urg)L.push(['אספקה דחופה (+30%)',sub*.3]),sub*=1.3}
   // total length of what was chosen
   const secs=S.p==='pres'?(S.pkgMin+S.free+S.xmin)*60+S.clips*12:S.p==='film'?S.fmins*60:(3+S.fxmin)*60;
   const len=(secs%60?Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'):secs/60)+' דק׳';
