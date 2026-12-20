@@ -76,6 +76,12 @@ const homeData = `const DATA=${JSON.stringify(DATA)};const HCATS=${JSON.stringif
 <main id="below">
   <div id="secs"></div>
 
+  <!-- plain text in the page itself, for Google and AI assistants (David, 2026-12-20) -->
+  <section class="about-txt">
+    <h2>מצגות וידאו לבר מצווה, בת מצווה, חתונה ויום הולדת</h2>
+    <p>אנחנו במצגת יוצרים מצגות וידאו לאירועים משפחתיים מאז 2010. אתם שולחים תמונות וסרטונים, ואנחנו עורכים מהם סיפור עם מוזיקה, כתוביות ואפקטים. אפשר להוסיף גם <a href="/שדרוגי-ai">סרטוני AI</a> שמקימים את התמונות לחיים.</p>
+    <p>מצגת קצרה, עד 3 דקות, עולה ₪360. מצגת של עד 6 דקות עולה ₪550, ומצגת של עד 10 דקות עולה ₪750. המצגת מוכנה בדרך כלל תוך 3–7 ימי עסקים, ולאירוע דחוף אפשר גם תוך 48 שעות. הכול מתנהל אונליין, מכל מקום בארץ. <a href="/מחירון">למחירון המלא ←</a></p>
+  </section>
 </main>
 
 <div id="list"></div><div id="peek"></div>
@@ -628,6 +634,10 @@ body.scrolled .toggle{opacity:0;pointer-events:none}
 .contact{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 70px));filter:blur(calc((1 - var(--p,0)) * 6px));will-change:opacity,transform}
 .contact.full{filter:none;will-change:auto}
 @media (prefers-reduced-motion:reduce){.contact{opacity:1;transform:none;filter:none}}
+.about-txt{max-width:780px;margin:0 auto;padding:80px 5vw 90px;text-align:center}
+.about-txt h2{font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.2;margin-bottom:22px}
+.about-txt p{color:#c9c9d2;font-size:17px;line-height:1.8;margin-bottom:14px}
+.about-txt a{color:var(--teal-l);font-weight:700}
 .contact{text-align:center;padding:90px 0 110px;border-top:1px solid var(--line);max-width:1280px;margin:0 auto}
 .contact .kick{font-size:13px;letter-spacing:.12em;color:var(--teal-l);margin-bottom:14px}
 .contact h2{font-weight:800;font-size:clamp(30px,3.6vw,52px);line-height:1.1;margin-bottom:28px}
