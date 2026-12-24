@@ -38,6 +38,13 @@ if (!page.category_key) {   // not in any gallery: fall back on the label the ro
   page.category_key = byLabel[(page.category_label || page.detail_event || '').trim()] ?? 'other';
 }
 
+// a row with no title / label / breadcrumb name would give Google an empty name: fill them from the category
+const LABELS: Record<string, string> = { bar_mitzva: 'בר מצווה', bat_mitzva: 'בת מצווה', birthday: 'יום הולדת', wedding: 'חתונה', trip: 'טיול', other: 'אירוע' };
+const HE: Record<string, string> = { bar_mitzva: 'מצגות בר מצווה', bat_mitzva: 'מצגות בת מצווה', birthday: 'מצגות יום הולדת', wedding: 'מצגות חתונה', trip: 'מצגות טיולים', other: 'מצגות לאירועים' };
+if (!page.category_label?.trim()) page.category_label = LABELS[page.category_key] ?? 'אירוע';
+if (!page.category_he?.trim()) page.category_he = HE[page.category_key] ?? `מצגות ${page.category_label}`;
+if (!page.title?.trim()) page.title = `מצגת ${page.category_label}`;
+
 const sections = [
   { title: 'על המצגת',                                       text: page.section1 },
   { title: 'מה מיוחד במצגת הזאת',                           text: page.section2 },
