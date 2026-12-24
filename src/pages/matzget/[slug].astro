@@ -43,7 +43,10 @@ const LABELS: Record<string, string> = { bar_mitzva: 'בר מצווה', bat_mitz
 const HE: Record<string, string> = { bar_mitzva: 'מצגות בר מצווה', bat_mitzva: 'מצגות בת מצווה', birthday: 'מצגות יום הולדת', wedding: 'מצגות חתונה', trip: 'מצגות טיולים', other: 'מצגות לאירועים' };
 if (!page.category_label?.trim()) page.category_label = LABELS[page.category_key] ?? 'אירוע';
 if (!page.category_he?.trim()) page.category_he = HE[page.category_key] ?? `מצגות ${page.category_label}`;
-if (!page.title?.trim()) page.title = `מצגת ${page.category_label}`;
+if (!page.title?.trim()) {   // the page tab's title is empty: use the gallery's title, then the category
+  const g = (await getCatVideos(page.category_key)).find(v => v.vimeo_id === page.vimeo_id);
+  page.title = g?.title?.trim() || `מצגת ${page.category_label}`;
+}
 
 const sections = [
   { title: 'על המצגת',                                       text: page.section1 },
